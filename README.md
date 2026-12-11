@@ -4,9 +4,7 @@ Residual Assembly lets you program how Qwen reads its input and produces each ou
 
 **Residual Assembly’s two-counter executor is Turing complete** given deterministic Qwen digit operations, growable external storage, and arbitrarily many steps. Frozen Qwen computes the counter updates, zero tests, and branches. The host stores the digits and supplies the clock. [Proof and the 40-case digit check](docs/two-counter-proof.md)
 
-Browse the [feature reference](docs/features.md) for all execution targets, Python operators, memory interfaces, and diagnostics. Use the [.ra target bindings](docs/readable-bindings.md) to write high-level programs over all seven TARDIS dialects. The [TARDIS instruction reference](docs/dialects.md) lists the syntax supported by each dialect.
-
-The stage-cue example uses `qwen.search` to follow a request from performance to arrangement, singer and entrance cue. Run the same program on the winter and summer notes to see whether changing the arrangement changes both the selected note and the generated cue. [Programs, inputs and commands](docs/search.md)
+See the docs for the [feature reference](docs/features.md) and [.ra target bindings](docs/readable-bindings.md).
 
 ## Find the word before the second bugle
 
