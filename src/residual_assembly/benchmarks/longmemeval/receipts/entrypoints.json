@@ -1,0 +1,21 @@
+{
+  "gated-scalar": {
+    "run": "weight-free CLI",
+    "value": null
+  },
+  "historical-scalar": {
+    "run": "real CPU Qwen",
+    "utf8_sha256": "2e483b37cc963fcc4e03578a93eddd6f591cb82cf33e37df4e7f9f975f14f475",
+    "value": "8 pounds"
+  },
+  "longmem": {
+    "run": "weight-free CLI",
+    "utf8_sha256": "ef72d20ef7012448ededecf4645cda850f754b37317a7a083125ff501bab7abb",
+    "value": "Linen.  \n"
+  },
+  "user-span": {
+    "run": "real CPU Qwen",
+    "utf8_sha256": "c36cb9c15273b0ab3e45a9a6404ff0419153f5681d6e0b7a347952788a5bc231",
+    "value": "8 pounds."
+  }
+}

@@ -1,0 +1,27 @@
+target qwen.policy
+policy mmlu
+input row: json
+let packet = validate(row)
+let ordinary = native_answer(packet)
+let candidates = conflict_options(packet, ordinary)
+let margins = relation_margins(packet, candidates)
+let rank = top_note(margins)
+let bound = grounded_read(packet, rank)
+let prior = prior_answer(ordinary, candidates, rank, bound)
+let admitted = monetary_scope(packet)
+return prior unless admitted
+let axis = measured_axis(packet)
+let gdp = is_gdp(axis)
+return prior unless gdp
+let events = bind_ledger(packet)
+let grounded = complete_events(events)
+return prior unless grounded
+let value = cash_total(events)
+let alternatives = prove_options(packet, events, value)
+let slot = unique_option(alternatives)
+let supported = has_option(slot)
+return prior unless supported
+let writable = unprotected(packet, ordinary, bound)
+return prior unless writable
+let next = option_letter(slot)
+return next

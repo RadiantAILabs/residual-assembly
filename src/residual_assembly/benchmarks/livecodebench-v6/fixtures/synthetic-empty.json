@@ -1,0 +1,43 @@
+{
+  "row": {
+    "blobs": {
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": ""
+    },
+    "evidence": {
+      "format": {
+        "nonnumeric": 0,
+        "samples": 0,
+        "structures": 0
+      },
+      "history": null,
+      "model": "a53e2ca5562b40bc8d428b44b3be556d84a3078e7e65d9a51c5bb31e265df8dd",
+      "native": {
+        "answer": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "input": "8d5238af385a9d56450143fb781e3c4cb06080669575d6afbec0a465474fcca5",
+        "last": 248046,
+        "markers": [
+          1,
+          1,
+          0
+        ],
+        "prefix": "825bff8ec85d4c345c580b663f924c0711ddd7cda18fc0cf89706522f461fa02",
+        "prefix_tokens": 2,
+        "receipt": "7bb4ea3b2c00c0bd158b6099bfb93e026d21ecb521291cc0bf8725e3021188da",
+        "tokens": 2,
+        "trace": "97e6c342231562e11a652acf8de07200f0684285a9bffab5733db58bfb0762d8"
+      },
+      "prompt": "ad793bc58dd6949a34b53e9c7dee406e8a301ae06d85052ccfc668c00e9059d1",
+      "protocol": "screened",
+      "public": null,
+      "version": 1,
+      "window": null
+    },
+    "mode": "literal",
+    "proof": [
+      [
+        "left",
+        "bb1afbb2ee27c97a02fd179098f240859af2bccf6eedf904fc6ac59114fe79c7"
+      ]
+    ]
+  }
+}

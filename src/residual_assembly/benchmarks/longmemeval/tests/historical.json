@@ -1,0 +1,22 @@
+{
+  "row": {
+    "question": "What was the previous weight of my travel bag?",
+    "question_date": "2026-11-14",
+    "seed": 4574,
+    "haystack_dates": [
+      "2026-10-01"
+    ],
+    "haystack_sessions": [
+      [
+        {
+          "role": "user",
+          "content": "My travel bag had a previous weight of 8 pounds."
+        },
+        {
+          "role": "user",
+          "content": "My travel bag now weighs 6 pounds."
+        }
+      ]
+    ]
+  }
+}

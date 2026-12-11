@@ -1,0 +1,14 @@
+target qwen.policy
+policy ruler
+input row: json
+let operand = native_request(row)
+let native = sample_completion(operand)
+let ticket = singleton_ticket(row, native)
+let singleton = has_ticket(ticket)
+return native unless singleton
+let observation = qwen_read(ticket)
+let valid = copy_verified(observation)
+return native unless valid
+let text = observed_text(observation)
+let corrected = splice_word(row, native, ticket, text)
+return corrected

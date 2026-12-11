@@ -1,0 +1,26 @@
+{
+  "row": {
+    "question": "What is the weight of my travel bag?",
+    "question_date": "2026-10-02",
+    "seed": 198,
+    "haystack_dates": [
+      "2026-10-01"
+    ],
+    "haystack_sessions": [
+      [
+        {
+          "role": "assistant",
+          "content": "My case weighs 11 pounds."
+        },
+        {
+          "role": "user",
+          "content": "My travel bag weighs 8 pounds."
+        }
+      ]
+    ],
+    "native_stream": {
+      "input_sha256": "e5de6aeab552a503ce64a797a5b52906e3c7bf5f1e5a24c197573f073525ed0b",
+      "decoded": "Checking the history."
+    }
+  }
+}

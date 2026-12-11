@@ -1,0 +1,55 @@
+{
+  "row": {
+    "version": 1,
+    "width": 3,
+    "native": {
+      "payloads": [
+        "A"
+      ],
+      "declarations": [
+        "A"
+      ],
+      "last_line": "A",
+      "channel": "final",
+      "think_closed": true,
+      "mentions": []
+    },
+    "form": [
+      0,
+      0
+    ],
+    "search": null,
+    "screen": [
+      1,
+      2
+    ],
+    "axis": {
+      "mode": "explicit",
+      "request": [
+        "GDP"
+      ],
+      "alternatives": [],
+      "kinds": [
+        "scalar"
+      ],
+      "numeric": 3,
+      "supporting": 0
+    },
+    "case": {
+      "stem": "A workshop makes 7 new lamps that sell for $8 each. Calculate GDP for this economy.",
+      "options": [
+        "$7",
+        "$56",
+        "$8"
+      ]
+    },
+    "ledger": {
+      "model_manifest": "a53e2ca5562b40bc8d428b44b3be556d84a3078e7e65d9a51c5bb31e265df8dd",
+      "case_sha256": "cf370565ce2b59bb34b590a188dc5738dfdd39e861e5c58a34a1d22f8e5d73de",
+      "call_sha256": "49997821d77cdb7881ed13bce4835d2e698ff0bc15498106645eab2669035350",
+      "output_sha256": "87743fff6410bbf05100e7e173248d8e818edd92ec5174aaad98eb5a26913dfd",
+      "output": "A workshop makes 7 new lamps that sell for $8 each | PRODUCT | PLUS | 7*8",
+      "complete": true
+    }
+  }
+}

@@ -1,0 +1,7 @@
+target qwen.compose
+generate first from input.tokens for 2:
+    emit tokens as pieces
+    capture final_norm at decision 1 as donor
+generate next from input.tokens + pieces for 1:
+    replace final_norm at decision 0 from donor
+    emit tokens as answer

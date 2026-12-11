@@ -1,0 +1,17 @@
+target qwen.compose
+
+generate lookup from input.tokens for 1:
+    capture final_norm at decision 0 as donor
+    emit tokens as answer
+
+generate continuation from input.tokens + answer for 1:
+    emit tokens as following
+
+generate left from input.tokens + answer + following for 2:
+    capture final_norm at decision 0 as left_state
+    emit tokens as left_ids
+
+generate right from input.tokens + following + answer for 2:
+    replace final_norm at decision 0 from donor
+    capture final_norm at decision 0 as right_state
+    emit tokens as right_ids

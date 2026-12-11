@@ -1,0 +1,7 @@
+TARDIS 0.7
+INPUT REQUESTS
+FOR slot IN REQUESTS
+    READ slot INTO entry
+    CLEAR slot
+    EMIT entry
+END

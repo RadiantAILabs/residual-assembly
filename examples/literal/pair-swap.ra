@@ -1,0 +1,9 @@
+target qwen.generate
+source = input.word_spans.permuted(pair_swap)
+prompt = aligned(input)
+
+for each output token:
+    value = read(source.next()) using fitted
+    emit greedy using value
+
+on source exhausted: release

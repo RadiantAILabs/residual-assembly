@@ -1,0 +1,14 @@
+TARDIS 0.7
+INPUT SLOTS
+READ LAST(SLOTS) INTO read_result
+BIND carry FROM read_result.VALUE
+FOR slot IN SLOTS
+    READ slot INTO read_result
+    BIND old FROM read_result.VALUE
+    WRITE slot FROM carry
+    BIND carry FROM old
+END
+FOR slot IN SLOTS
+    READ slot INTO read_result
+    EMIT read_result
+END

@@ -1,0 +1,21 @@
+target qwen.grid
+on tick:
+    # Each assignment describes one turn on the 15 × 17 board.
+    blocked = any_bit(requested & opposite(heading))
+    next_heading = choose(blocked, heading, requested)
+    destination = shift(head, next_heading)
+
+    grow = any_bit(destination & food)
+    # Bit planes above the lowest bit select ages >= 2. The tail has age 1.
+    solid = high_bits_set(ages)
+    occupied = bits_set(ages)
+    dead = any_bit(destination & solid) | ~any_bit(destination)
+
+    longer = increment_if(length, grow)
+    aged_body = decrement_if(ages, occupied & ~grow)
+    moved_ages = choose(destination, spread(longer), aged_body)
+
+    next_head = choose(dead, head, destination)
+    next_ages = choose(dead, ages, moved_ages)
+    next_length = choose(dead, length, longer)
+    win = all_bits(next_length)

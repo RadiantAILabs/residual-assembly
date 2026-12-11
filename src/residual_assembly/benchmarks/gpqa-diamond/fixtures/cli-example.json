@@ -1,0 +1,98 @@
+{
+  "row": {
+    "schema": "gpqa.qwen-readings.v1",
+    "model_manifest": "a53e2ca5562b40bc8d428b44b3be556d84a3078e7e65d9a51c5bb31e265df8dd",
+    "source_sha256": "fa80af37f6c956f1903999e94fa2c91b5cc1fd83616a4ecab7c81db292406e5e",
+    "layout": "four_options",
+    "native": {
+      "markers": [
+        "A"
+      ],
+      "mentions": [],
+      "thinking_closed": true,
+      "sha256": "e06d5821eb0cd2f8159bf13859b016d9fe3d56bd52c67140318e0d04ef787fc4",
+      "text": "Answer: A"
+    },
+    "guard": null,
+    "views": [
+      {
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "logits": [
+          4,
+          3,
+          2,
+          1
+        ],
+        "prompt_sha256": "70e13cf5e2660eb02018a6ba6ee9a26af3187cf03fb135f37ead6fccc152b733",
+        "input_tokens": 20,
+        "ranges": [
+          [
+            2,
+            6
+          ],
+          [
+            8,
+            16
+          ]
+        ]
+      },
+      {
+        "order": [
+          1,
+          2,
+          3,
+          0
+        ],
+        "logits": [
+          3,
+          2,
+          1,
+          4
+        ],
+        "prompt_sha256": "964288bbf0a982c18ce069f1c6df7fcaac57cfdebe120573cfe0635bf3e3ec64",
+        "input_tokens": 20,
+        "ranges": [
+          [
+            2,
+            6
+          ],
+          [
+            8,
+            16
+          ]
+        ]
+      },
+      {
+        "order": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "logits": [
+          2,
+          1,
+          4,
+          3
+        ],
+        "prompt_sha256": "2986b1f9388fee6ad8be25bc51f6985114ef1cd1553ea645b5321727bd8adb4f",
+        "input_tokens": 20,
+        "ranges": [
+          [
+            2,
+            6
+          ],
+          [
+            8,
+            16
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "errors": 0,
+  "execution": "clean installed wheel, standard library, caller-supplied synthetic lower-stage observations",
+  "failed": 0,
+  "methods": [
+    "test_ruler.HostTests.test_edit_rules",
+    "test_ruler.HostTests.test_foreign_request_binding",
+    "test_ruler.HostTests.test_fresh_content_seed",
+    "test_ruler.HostTests.test_fwe_closed_gates",
+    "test_ruler.HostTests.test_host_open_requires_writer",
+    "test_ruler.HostTests.test_key_and_route_fields_rejected",
+    "test_ruler.HostTests.test_legacy_internal_terminal_preserved",
+    "test_ruler.HostTests.test_native_task_family",
+    "test_ruler.HostTests.test_physical_program",
+    "test_ruler.HostTests.test_qa1_broad_fallback",
+    "test_ruler.HostTests.test_qa1_near_refusal",
+    "test_ruler.HostTests.test_qa2_literal_refusal",
+    "test_ruler.HostTests.test_raw_length_preserved",
+    "test_ruler.HostTests.test_reader_tie_break_and_prefix",
+    "test_ruler.HostTests.test_scoring_is_separate",
+    "test_ruler.HostTests.test_singleton_from_second_coarse_card",
+    "test_ruler.HostTests.test_source_programs",
+    "test_ruler.HostTests.test_terminal_validation",
+    "test_ruler.HostTests.test_unsupplied_native_requires_qwen",
+    "test_ruler.HostTests.test_unsupplied_reader_requires_qwen",
+    "test_ruler.HostTests.test_wrong_revision"
+  ],
+  "skipped": 0,
+  "tests": 21
+}

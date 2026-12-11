@@ -1,0 +1,8 @@
+target qwen.policy
+policy longmem
+input packet: json
+let missing = no_field(packet)
+let measure = historical_measure(packet)
+return missing unless measure
+let field = scalar_read(packet)
+return field

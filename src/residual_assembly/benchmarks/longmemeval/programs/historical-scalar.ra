@@ -1,0 +1,10 @@
+target qwen.search
+ground target = "Copy the complete noun phrase for the requested measurement or amount. Preserve words such as previous, approved, actual, or original if they identify the requested quantity."
+ground when = "Copy the qualifier that identifies which version of the measurement the question asks for."
+read fact = "Copy only the requested numeric value with its units from a user statement. Select the value in the requested role and version. Exclude the conversation timestamp." using target, when by "a user's explicit statement of the {when} value of {target}, distinguishing a prior record or approved limit from a later result" for 48 tokens
+collect statement = fact
+check verdict = "The user gives {fact} as the value of {target} under the qualifier {when}." against statement
+if verdict is supported goto answer
+return verdict
+answer:
+return fact

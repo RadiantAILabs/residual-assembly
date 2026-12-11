@@ -1,0 +1,6 @@
+target qwen.search
+ground condition = "Quote two to four consecutive words in the question that constrain which answer can be true."
+ground requested = "Which consequence, quantity or distinction must the answer establish?"
+read conclusion = "Copy a short phrase from the option that answers the question under that condition." using requested, condition by "the option whose full claim about {requested}, including its qualifiers, follows under {condition}" for 48 tokens
+collect choice = conclusion
+return choice

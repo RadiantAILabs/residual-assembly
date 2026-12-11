@@ -1,0 +1,5 @@
+target qwen.question_operands
+read the original request with the frozen frame proposer
+return its ordinary result when its actual order is present
+on an empty order read the same input with the frozen request argument reader
+emit its actual arguments and witnesses or abstain when its order is empty

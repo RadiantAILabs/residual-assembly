@@ -1,0 +1,14 @@
+target qwen.policy
+policy ruler
+input row: json
+let operand = native_request(row)
+let native = sample_completion(operand)
+let qa = uses_reader(row)
+return native unless qa
+let reader = reader_request(row)
+let text = sample_completion(reader)
+let qa_two = is_qa_two(row)
+return text if qa_two
+let refusal = literal_refusal(text)
+return native if refusal
+return text

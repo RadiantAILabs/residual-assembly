@@ -1,0 +1,4 @@
+target qwen.reversal
+for each output token:
+    read attention
+    emit greedy

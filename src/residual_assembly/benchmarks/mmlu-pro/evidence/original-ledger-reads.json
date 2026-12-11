@@ -1,0 +1,126 @@
+[
+  {
+    "case_sha256": "1ce0e81707a1d6a71f43149ebd8b10fad3d53a6991b759bd96dd2020246199f9",
+    "parent_sha256": "6fccc00b46ada4155e98e45a496e8c77ea695879a7a7bf108e80c58c9613fc28",
+    "model_manifest": "a53e2ca5562b40bc8d428b44b3be556d84a3078e7e65d9a51c5bb31e265df8dd",
+    "case_projection_sha256": "581e8517d313ad832dd7ba18acc7a11b8c3a9545685680540941f4dc56e9560c",
+    "calls": [
+      {
+        "stage": "ledger",
+        "stage_sha256": "81e1ee9705d511d98ffeb46d1aed645219969253939e4b4721ea27ddfddd9d88",
+        "origin": "4fdaf681e3f39723a3e6c6982e78a75c7552e15c9ff42c25cf8a70e21206036c/ledger",
+        "input_ids_sha256": "264df95a176dc91ee117cf6c2b3372e6202306b980789fa70867ec186e7b66de",
+        "output_sha256": "d819ec8278c48d1b9d7ca724cc6374f8151db955a3740810abd024ccc9ba72bb",
+        "tokens_sha256": "8c44abea4d5736c5c52f2efa744a8ea8a7f1860ce1ad89b59eb744fc5dce2af2",
+        "token_count": 53,
+        "complete": true,
+        "claims": [
+          {
+            "quote_sha256": "2a9c3b21b56343257340c886e3f8664c9c85898e537e76ed26ee7503ea904578",
+            "occurrences": [
+              [
+                0,
+                53
+              ]
+            ],
+            "kind": "TRANSFER",
+            "sign": "ZERO",
+            "term": "100*599/20"
+          },
+          {
+            "quote_sha256": "9bb159cf706093213fbeedc23d61c4b777874d792edfb138bddb78c072a57bc9",
+            "occurrences": [
+              [
+                58,
+                88
+              ]
+            ],
+            "kind": "SERVICE",
+            "sign": "PLUS",
+            "term": "29.95"
+          }
+        ]
+      },
+      {
+        "stage": "weight_0_0",
+        "stage_sha256": "d091620bc6637d9f55555ae4a16081315c8ce2a9c4a45e9da14637b563519448",
+        "origin": "new",
+        "input_ids_sha256": "9ee9307714a152420bfe8eebaffa55722ad6e57ec67fe92eb892738fd96712bb",
+        "output_sha256": "23794d91c53ae875c8e247d72561e35d9d06ee07c70c9e0dbcc977a6d161504a",
+        "tokens_sha256": "2cbf19bc58a37c1ad36572347d6f6219542c96c8dfaeb023ae21824c6eb425ac",
+        "token_count": 2,
+        "complete": true,
+        "read": "NO"
+      },
+      {
+        "stage": "weight_0_1",
+        "stage_sha256": "b670cf4fb80ad8e6806bbb6b6489e1ad94cbbe56e3108ff0ce640c84f855b58d",
+        "origin": "new",
+        "input_ids_sha256": "5d99b5bfb930212bc673eb801ce52f18f52bcfdbfd3ba5fffbf17e66a0649180",
+        "output_sha256": "23794d91c53ae875c8e247d72561e35d9d06ee07c70c9e0dbcc977a6d161504a",
+        "tokens_sha256": "2cbf19bc58a37c1ad36572347d6f6219542c96c8dfaeb023ae21824c6eb425ac",
+        "token_count": 2,
+        "complete": true,
+        "read": "NO"
+      },
+      {
+        "stage": "weight_1_0",
+        "stage_sha256": "5a836d3ddc5a33fbf3bd28eb8da9158680c694715a6f89d7136951d546c2cf11",
+        "origin": "new",
+        "input_ids_sha256": "7a903c285065bb6f3273f11271150e516930395387b28ca1c0f67509198ad0c9",
+        "output_sha256": "23794d91c53ae875c8e247d72561e35d9d06ee07c70c9e0dbcc977a6d161504a",
+        "tokens_sha256": "2cbf19bc58a37c1ad36572347d6f6219542c96c8dfaeb023ae21824c6eb425ac",
+        "token_count": 2,
+        "complete": true,
+        "read": "NO"
+      },
+      {
+        "stage": "weight_1_1",
+        "stage_sha256": "c7ad8c96c6d2cd825b779ace2091ee7ec9daa0e3c407e0c2ff1dc7c020f39919",
+        "origin": "new",
+        "input_ids_sha256": "c03672835fcb2fe2a293e50c6fa944fb03fa30539fd3f21a3fbf8a79c9b41e68",
+        "output_sha256": "4495de96186b787f73047b403b5834f4d4b5a748996e65eb5a2634bbccc2100e",
+        "tokens_sha256": "1ba04299d69f06fe673b165d525b357017c8e3c375a44f9faf136167c3bef787",
+        "token_count": 3,
+        "complete": true,
+        "read": "YES PLUS"
+      }
+    ]
+  },
+  {
+    "case_sha256": "e0c7e24aff78d606a20a964cda604ffad72ec3257dae0aada9953e55ca0452fb",
+    "parent_sha256": "fe4a78e218f628e8937917c9eda7d3c36a8667e6d38ad49829cd5765af5f9d72",
+    "model_manifest": "a53e2ca5562b40bc8d428b44b3be556d84a3078e7e65d9a51c5bb31e265df8dd",
+    "case_projection_sha256": "5c09315ed596034f70bb1f9c90b8bf61d81f4f2fbdc880b3836e965dc041a4e7",
+    "calls": [
+      {
+        "stage": "ledger",
+        "stage_sha256": "da63d6e80529208cbe3112e50f314717cc8346238fe5c6e896f4b19f03dabdf6",
+        "origin": "465e595e4d0be2535cb287889aa916716a2c38a2417d3aac150f4c66521b20e9/ledger",
+        "input_ids_sha256": "5fbff57d461f4e81f84236c8a5c92ab14d1d76e7fb1b2484055bc116204c2e56",
+        "output_sha256": "d0a7b17feaaa2b3dd7284646f2a4145020566bb249d0ed8496173028783ab267",
+        "tokens_sha256": "e60738bd5b43ab62a59deb659eb7c0dcf0a11ebb0f7ca15d47b8b9c6896dd31a",
+        "token_count": 28,
+        "complete": true,
+        "claims": [
+          {
+            "quote_sha256": "d2a299185a659514ab6c3fa692fc40053c31912d23ff2c759267b5e032fa31ae",
+            "occurrences": [],
+            "kind": "PRODUCT",
+            "sign": "PLUS",
+            "term": "3*10",
+            "unlocated_model_phrase": "cheese production"
+          },
+          {
+            "quote_sha256": "762bba20a4049507f610cc771f725dac12617e98d2e8be18e043a2f3ef7a441a",
+            "occurrences": [],
+            "kind": "PRODUCT",
+            "sign": "PLUS",
+            "term": "2*20",
+            "unlocated_model_phrase": "crackers production"
+          }
+        ]
+      }
+    ]
+  }
+]

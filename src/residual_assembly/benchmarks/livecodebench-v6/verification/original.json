@@ -1,0 +1,76 @@
+{
+  "original_checks": "Aggregate official custody and output references only; per-case correctness and private tests withheld.",
+  "owner_reports": {
+    "choices_coding_verify/study/subsequent/coding-composition/address-bindings.private.json": "028e6da0bd4c064329d4cc95e677bee059dd0e4d9331e3729cbc8f70136e3cf6",
+    "choices_coding_verify/study/subsequent/coding-composition/aggregate.json": "f89692dc54fd6ce275e89c906a6af121bed0df8aa6e0244870822a3ee4c93917",
+    "choices_coding_verify/study/subsequent/coding-menu-transfer/aggregate.json": "86b9a3cb8265006d8bbf358ef36f091dc111232598eb2018da77eeff4f750997",
+    "coding_inverse/sealed/all54.json": "232f125038e1448677b925586c764061257f36607e04f63d6e9879478ea95a36",
+    "coding_menu_transfer/sealed/all4.json": "afe7fb91df2cc8ced1efb59d2c070055d0a6af1da5d997c0433438cfd56a0ac3",
+    "coding_menu_transfer/sealed/official-aggregate.json": "4acd7bb31d7752aba81b87d9d7217f70a2b5906b5d605f0025ef7f6e27876697",
+    "coding_verified_menu/sealed/all54.json": "b917780828e92c907b42affb9305e4cc0b57ca0ea28f2dd2a0d607adc57532e0",
+    "coordinator/coding-composition/PRECOMMIT.md": "ff7a7eec5c2b216bf11e9610aabafb9b95a0335063ee5fe3f42d497a292f6c51"
+  },
+  "totals": {
+    "independent24": {
+      "correct": {
+        "historical": 15,
+        "inverse_addressed": 16,
+        "inverse_generic": 16,
+        "inverse_host": 16,
+        "menu_generic": 16,
+        "menu_host": 16,
+        "menu_targeted": 16,
+        "middle": 16,
+        "ordinary": 13,
+        "parent_control": 15,
+        "union_generic": 16,
+        "union_targeted": 16
+      },
+      "paired_native_policy": [
+        13,
+        0,
+        3,
+        8
+      ]
+    },
+    "later4": {
+      "correct": {
+        "generic": 2,
+        "historical": 2,
+        "host_order": 2,
+        "middle": 2,
+        "ordinary": 1,
+        "parent_control": 2,
+        "targeted": 2
+      },
+      "paired_native_policy": [
+        1,
+        0,
+        1,
+        2
+      ]
+    },
+    "original30": {
+      "correct": {
+        "historical": 14,
+        "inverse_addressed": 14,
+        "inverse_generic": 14,
+        "inverse_host": 14,
+        "menu_generic": 15,
+        "menu_host": 15,
+        "menu_targeted": 15,
+        "middle": 14,
+        "ordinary": 13,
+        "parent_control": 14,
+        "union_generic": 15,
+        "union_targeted": 15
+      },
+      "paired_native_policy": [
+        13,
+        0,
+        2,
+        15
+      ]
+    }
+  }
+}

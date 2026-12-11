@@ -1,0 +1,9 @@
+{
+  "id": "meeting",
+  "question": "Where is the meeting?",
+  "notes": {
+    "B": "Café group meets at the harbor.",
+    "A": "Ask the harbor clerk.",
+    "Z": "The train runs on Friday."
+  }
+}

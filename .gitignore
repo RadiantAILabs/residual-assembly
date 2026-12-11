@@ -1,0 +1,20 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.log
+.run.lock
+/models/
+/runs/
+/Qwen3.5-4B-Base/
+
+*.egg-info/
+/dist/
+/build/
+.pytest_cache/
+.ruff_cache/
+
+# Original signed deployment receipt, supplied separately for archival verification.
+/src/residual_assembly/benchmarks/longbench-v2/receipts/test-summary.signed.json

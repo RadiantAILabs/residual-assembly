@@ -1,0 +1,12 @@
+target qwen.counters
+counters red, blue
+
+cancel:
+    take red else done
+    take blue else restore -> cancel
+
+restore:
+    inc red
+
+done:
+    halt

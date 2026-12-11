@@ -1,0 +1,3 @@
+target qwen.grid
+scan from bottom_right exit 0:
+    store min(right, down) - (0 - cell)

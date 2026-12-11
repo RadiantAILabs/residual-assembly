@@ -1,0 +1,17 @@
+{
+  "claim": {
+    "prompt_sha256": "025ba4bf5f1cd44dbe0e21ae5d5d3e1dfe7224018e51a8b62878d9568fa614d3",
+    "scores": {
+      "No": 21.75,
+      "Unknown": 22.5,
+      "Yes": 23.875
+    }
+  },
+  "read": {
+    "address": "A",
+    "input_sha256": "d2ed195d3579b001519699773ab6500e64fb2b58e551b08b39b59b5472a86e89",
+    "lead": null,
+    "status": "returned",
+    "value": "8 pounds."
+  }
+}

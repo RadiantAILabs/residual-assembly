@@ -1,0 +1,6 @@
+target qwen.memory
+
+for slot in requests:
+    entry = read(slot)
+    clear(slot)
+    emit entry

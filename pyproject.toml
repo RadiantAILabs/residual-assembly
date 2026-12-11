@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "residual-assembly"
+version = "0.1.0a3"
+description = "Compile residual-control programs and evaluate them on Qwen"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+qwen = [
+    "torch==2.10.0",
+    "transformers==5.21.0",
+    "numpy>=1.26,<3",
+    "safetensors>=0.4.3,<1",
+]
+
+[project.scripts]
+ra-compile = "residual_assembly.compiler.main:main"
+ra-run = "residual_assembly.runtime.qexec:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["residual_assembly*"]
+exclude = ["residual_assembly.benchmarks.*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.ra"]
+"residual_assembly.policies" = ["**/*.ra", "**/*.tq", "**/*.json", "**/*.sha256"]
+"residual_assembly.benchmarks" = [
+    "ruler/ruler.ra", "ruler/tests/fwe-closed.json",
+    "longmemeval/longmem.ra", "longmemeval/tests/native.json",
+    "longbench-v2/scoped.ra", "longbench-v2/qwen-choice.ra", "longbench-v2/tests/bypass.json",
+    "mmlu-pro/policy.ra", "mmlu-pro/fixtures/cli-example.json",
+    "gpqa-diamond/policy.ra", "gpqa-diamond/fixtures/cli-example.json",
+    "livecodebench-v6/policy.ra", "livecodebench-v6/fixtures/cli-example.json",
+]
+residual_assembly = ["assets/*.json", "assets/*.safetensors", "assets/operator_banks/*.safetensors"]
+
+[tool.setuptools.data-files]
+"share/residual-assembly/examples" = ["examples/lookup/residual-predecessor-v3.ra", "examples/lookup/direct.txt"]
+"share/residual-assembly/examples/evidence" = [
+    "examples/evidence/selected-sentences.ra",
+    "examples/evidence/selected-sentences.json",
+    "examples/evidence/semantic-writer.ra",
+    "examples/evidence/semantic-request.json",
+]
+"share/residual-assembly/examples/composition" = ["examples/composition/*.ra", "examples/composition/make_lookup_rows.py"]
+"share/residual-assembly/examples/search" = ["examples/search/*.ra", "examples/search/*.json"]

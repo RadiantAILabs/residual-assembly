@@ -1,0 +1,9 @@
+target qwen.compose
+generate lookup from input.tokens for 1:
+    capture final_norm at decision 0 as donor
+    emit tokens as value
+generate continuation from input.tokens + value for 2:
+    emit tokens as native
+generate replay from input.tokens + value for 2:
+    replace final_norm at decision 0 from donor
+    emit tokens as repeated

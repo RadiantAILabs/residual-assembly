@@ -1,0 +1,22 @@
+{
+  "row": {
+    "question": "Which fabric did I choose?",
+    "question_date": "2026-11-12",
+    "seed": 17,
+    "haystack_dates": [
+      "2026-10-01"
+    ],
+    "haystack_sessions": [
+      [
+        {
+          "role": "user",
+          "content": "I chose linen."
+        }
+      ]
+    ],
+    "native_stream": {
+      "input_sha256": "c76271c8c5e92924f461cb3545d4c755695a74c5cd394dff8e6172ba3494c169",
+      "decoded": "I will check the history.</think>\nLinen.  \n"
+    }
+  }
+}

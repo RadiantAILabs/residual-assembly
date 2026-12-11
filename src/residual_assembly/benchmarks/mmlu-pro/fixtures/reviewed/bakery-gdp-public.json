@@ -1,0 +1,5 @@
+{
+  "id": "economics/a353a00736421163488c",
+  "benchmark": "mmlu_pro",
+  "prompt": "Answer the following multiple choice question. The last line of your response should be in the following format: 'Answer: A/B/C/D/E/F/G/H/I/J' (e.g. 'Answer: A').\n\nMina’s cooperative (a small bakery) pays a mediator $18 after buying 3 already-issued shares. Calculate GDP for this economy.\n\nA) $18\nB) $0\nC) $54"
+}

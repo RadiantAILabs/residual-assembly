@@ -1,0 +1,7 @@
+target qwen.search
+ground performance = "Which performance does the request refer to?"
+ground part = "Which part of the performance is the request about?"
+read assignment = "Which arrangement is assigned to the performance in the request?" using performance, part
+read singer = "Under that arrangement, which singer takes the requested part?" using performance, part, assignment
+read cue = "What entrance cue does that singer use?" using performance, part, assignment, singer from unread
+return cue

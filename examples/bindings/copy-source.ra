@@ -1,0 +1,6 @@
+target qwen.spans
+source = input.data_words
+stop at data_line
+for each output token:
+    read forward
+    emit greedy

@@ -1,0 +1,16 @@
+{
+  "row": {
+    "document": "The May catalogue lists wool and linen.",
+    "question": "Which month is on the catalogue?",
+    "options": [
+      "May",
+      "July",
+      "March",
+      "April"
+    ],
+    "native_observation": {
+      "prompt_sha256": "bcfada1587e369193912ddde9ead65a3d7740fee13c61bcd5f14e7bc8b64f846",
+      "prediction": "  Filed.\nAnswer: \\boxed{\\text{A}}\n\t"
+    }
+  }
+}

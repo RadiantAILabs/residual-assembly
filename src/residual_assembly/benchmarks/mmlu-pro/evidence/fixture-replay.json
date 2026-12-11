@@ -1,0 +1,27 @@
+{
+  "certificate": "de91a816da342a3b3136e065e5db8cb355117b1b759ec6f648aae45c08e91275",
+  "exact_certificate_replayed": true,
+  "expected_values": 6,
+  "historical_qwen": {
+    "accounting": {
+      "abstentions": 4,
+      "correct_selections": 3,
+      "incorrect_selections": 0
+    },
+    "matched": {
+      "abstentions": 5,
+      "correct_selections": 2,
+      "incorrect_selections": 0
+    }
+  },
+  "historical_qwen_fixtures": 7,
+  "host_expected_abstentions": 38,
+  "host_fixtures": 48,
+  "host_selected": 10,
+  "new_model_calls": 0,
+  "positive_production_control": {
+    "accounting": true,
+    "matched": true
+  },
+  "replay_utc": "2026-12-11T04:37:22.987767+00:00"
+}

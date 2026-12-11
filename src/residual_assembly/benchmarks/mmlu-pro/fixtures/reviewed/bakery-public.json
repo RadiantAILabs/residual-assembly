@@ -1,0 +1,5 @@
+{
+  "id": "economics/b31c3c65fc855b8957ac",
+  "benchmark": "mmlu_pro",
+  "prompt": "Answer the following multiple choice question. The last line of your response should be in the following format: 'Answer: A/B/C/D/E/F/G/H/I/J' (e.g. 'Answer: A').\n\nMina’s cooperative (a small bakery) pays a mediator $18 after buying already-issued shares. Which payment is a current service?\n\nA) The share purchase\nB) Both transactions\nC) The mediation fee"
+}

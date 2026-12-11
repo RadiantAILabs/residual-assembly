@@ -1,0 +1,6 @@
+{
+  "request": {"doc_id": "café", "document": "Éloïse meets Friday 🚲. An earlier draft says Monday.\r\nConsent is “pending”.", "question": "Give the status and weekday for Éloïse.", "candidates": [[0, 52], [54, 75]]},
+  "ordered_roles": ["status", "weekday"],
+  "selections": [{"role": "weekday", "candidate": 0, "chars": [0, 22]}, {"role": "status", "candidate": 1, "chars": [54, 75]}],
+  "encoding": {"input_ids": [25933, 379, 36328, 323, 19417, 6394, 10838, 248, 110, 13, 1473, 6575, 9665, 2640, 6796, 13, 317, 14777, 305, 369, 1001, 27293, 10878], "offset_mapping": [[0, 1], [1, 3], [3, 4], [4, 6], [6, 12], [12, 19], [19, 21], [20, 21], [20, 21], [21, 22], [22, 25], [25, 33], [33, 39], [39, 44], [44, 51], [51, 52], [52, 54], [54, 58], [58, 61], [61, 64], [64, 66], [66, 73], [73, 75]]}
+}

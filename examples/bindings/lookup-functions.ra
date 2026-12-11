@@ -1,0 +1,3 @@
+target qwen.lookup
+word = predecessor(anchor, ordinal)
+emit word line

@@ -1,0 +1,23 @@
+[
+  {
+    "program": "scoped",
+    "fixture": "bypass",
+    "value": "  Filed.\nAnswer: \\boxed{\\text{A}}\n\t",
+    "utf8_sha256": "7ae546bfd5c90470625a83dfba6e88260ffe6102d35406ee7ef31cd3981b00db",
+    "compiled_plan_sha256": "0103ceb5b8b3b8faf013b22551b95b1f93aab7486dcd8f13badb4f4e5850aeb4"
+  },
+  {
+    "program": "qwen-choice",
+    "fixture": "bypass",
+    "value": "  Filed.\nAnswer: \\boxed{\\text{A}}\n\t",
+    "utf8_sha256": "7ae546bfd5c90470625a83dfba6e88260ffe6102d35406ee7ef31cd3981b00db",
+    "compiled_plan_sha256": "f893c71d07dab0975186dd0c54e0dcf5e585256bfdb71fd29cba2a3ae4831d56"
+  },
+  {
+    "program": "scoped",
+    "fixture": "passage",
+    "value": "Answer: \\boxed{C}",
+    "utf8_sha256": "60249257c315e920c67f6ffd8e53964cab8cd6d505e48ed4569969319bd4a87d",
+    "compiled_plan_sha256": "0103ceb5b8b3b8faf013b22551b95b1f93aab7486dcd8f13badb4f4e5850aeb4"
+  }
+]

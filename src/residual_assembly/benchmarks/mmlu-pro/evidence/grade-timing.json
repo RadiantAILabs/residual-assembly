@@ -1,0 +1,12 @@
+{
+  "all_keyed_joins_completed_utc": "2026-12-11T04:35:46.356981+00:00",
+  "closed_carry_numeric_only": 43,
+  "common_release": "26257c410181d0880d804da094649c23dbf0f09ddd74685ed3d76db5500c7464",
+  "first_keyed_join_started_utc": "2026-12-11T04:35:45.323548+00:00",
+  "independent_replay": "a5a60c71719adcfdda280bb77f1bd3e387d076043dddd40944c5114c0a94efc6",
+  "publisher_filtered_row_counts": {
+    "economics": 2,
+    "original": 27,
+    "transfer": 4
+  }
+}

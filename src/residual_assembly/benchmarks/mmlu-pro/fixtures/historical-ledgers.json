@@ -1,0 +1,152 @@
+[
+  {
+    "name": "resale",
+    "case": {
+      "stem": "A dealer buys 6 existing bonds and a clerk charges $13 for new work. Calculate GDP.",
+      "options": [
+        "$13",
+        "$19",
+        "$6",
+        "$0"
+      ]
+    },
+    "ledger": {
+      "output": "A dealer buys 6 existing bonds | TRANSFER | ZERO | 6\nA clerk charges $13 for new work | SERVICE | PLUS | 13",
+      "complete": true
+    },
+    "stage_sha256": "8f9d3d3fbd5bd2e8868fb6e31de3684f2de7170e35abe30e36424a9ec2c73a70",
+    "row_sha256": "4aae4fe40cb47f9f937dbb831f3e0cc53d4f63b7e226f236723bc2c1f8a6bd24",
+    "input_ids_sha256": "da66ecb1f39b827a264cb1741ebbece80fc271dc3a37db9ae1dfc2209bb4fb34",
+    "token_count": 34,
+    "token_sha256": "649a97513b2d21662ccde256acf269e51481d72894a3e7c9aa681119b52c679f",
+    "output_sha256": "1f43637340edf446fe8dd66970b6ab8af6260e6e8fb4a3a677dc0ce7b64001c0"
+  },
+  {
+    "name": "production",
+    "case": {
+      "stem": "A dealer makes 6 lamps at $4 per lamp and a clerk charges $13 for new work. Calculate GDP.",
+      "options": [
+        "$13",
+        "$37",
+        "$24",
+        "$0"
+      ]
+    },
+    "ledger": {
+      "output": "A dealer makes 6 lamps at $4 per lamp | PRODUCT | PLUS | 6*4 |\na clerk charges $13 for new work | SERVICE | PLUS | 13 |",
+      "complete": true
+    },
+    "stage_sha256": "6468225763e5183ac9e7057f6e3ad0a4c55aaf1ca900f33befdc8c40d69ac680",
+    "row_sha256": "29b098540c0b9f9d32a8e828a750fe85e40074075ed87f3aec1e3ff69431019a",
+    "input_ids_sha256": "140963ac5a578695c708b1ef489b99bef83d4a95acb04b22d8b2a6e6d5bfde1d",
+    "token_count": 41,
+    "token_sha256": "07ac0b37b7d1b775b08c34bb75c4f16f913f4c2ef361c42aa77fe6cb8f8ef0ab",
+    "output_sha256": "e75f3031fd985c9e2a7fc78a380dc583bcc7286a6bac75379e9ecd4773b42724"
+  },
+  {
+    "name": "refund",
+    "case": {
+      "stem": "A shop buys 6 existing bonds and the shop refunds a customer $13. Calculate net revenue.",
+      "options": [
+        "$0",
+        "-13 dollars",
+        "$13",
+        "$6"
+      ]
+    },
+    "ledger": {
+      "output": "A shop buys 6 existing bonds | TRANSFER | ZERO | 6\nthe shop refunds a customer $13 | TRANSFER | MINUS | 13",
+      "complete": true
+    },
+    "stage_sha256": "796a36b0b9e72a51f30caafd1cb94b97761efcac14a25b37d3e0e124aa23dedf",
+    "row_sha256": "30f9b3ddbd63dd70e5a238fa353d5b250ff6d1d41ee9a893fba3c3ae401826f3",
+    "input_ids_sha256": "578da165fa5d337b4ce11d80238f3b67947e41ce1158b5fcdc6ae3e3f84f830b",
+    "token_count": 35,
+    "token_sha256": "307c142cad7c7cd6d8060ed262d684a0cd9c9421a0a1bf4ba8169ef9e224015a",
+    "output_sha256": "c13f274a1e3389e05edce066db97540dd7dc42ce638113a0582a459a17959ed2"
+  },
+  {
+    "name": "unknown",
+    "case": {
+      "stem": "A dealer makes an unspecified number of lamps and a clerk charges $13 for new work. Calculate GDP.",
+      "options": [
+        "$13",
+        "$26",
+        "$0"
+      ]
+    },
+    "ledger": {
+      "output": "A dealer makes an unspecified number of lamps | UNKNOWN | UNKNOWN | UNKNOWN\na clerk charges $13 [n0] for new work | SERVICE | PLUS | 13",
+      "complete": true
+    },
+    "stage_sha256": "e9c7e93c6aec2f90a74f2a5513594f40ce4b067c6ca502655614b7718e71822c",
+    "row_sha256": "7bd0a9e16bdd92f33ce1d3c0546e52a59f687e72f58b528b943846c8ac0c6704",
+    "input_ids_sha256": "041721bab5180fba964ff5fd6c88ae901c97f61d6039a900134dbfd6cdf1a386",
+    "token_count": 37,
+    "token_sha256": "2f0f1ecebf7fe893d0d2d980e30b39fbbff17b52afe27c7e175e423e0841680d",
+    "output_sha256": "a4497c20668c935df90fba0dd05f4443fae58abf5a06db66f05b0ac701d40352"
+  },
+  {
+    "name": "zero_service",
+    "case": {
+      "stem": "A cleaner provides 0 visits at $9 per visit. Calculate GDP.",
+      "options": [
+        "$9",
+        "$0",
+        "$18"
+      ]
+    },
+    "ledger": {
+      "output": "A cleaner provides 0 visits at $9 per visit | SERVICE | ZERO | 0*9",
+      "complete": true
+    },
+    "stage_sha256": "9e211c6a626979d3db803d05f448b57f7f47fb11266a14777dcf094a42d665dd",
+    "row_sha256": "5c3b6818dee2589087c720b4dfe72c593a9cd33ad364b395e994ddea28b30686",
+    "input_ids_sha256": "8549e46e86746c6e7577720d82b5e295511b0ec5ba35fee591c0bd2252c89727",
+    "token_count": 21,
+    "token_sha256": "8c4e7b0213be47d401ac25ed27a6020e894f2732804d7c0f8b5cfbe2abc764fe",
+    "output_sha256": "fcbc8ff8108ab46a9f873d2e3d8d1b96f923acd3bb0b28d540829cb2f4a4bf34"
+  },
+  {
+    "name": "good_gdp",
+    "case": {
+      "stem": "A workshop makes 7 new lamps that sell for $8 each. Calculate GDP for this economy.",
+      "options": [
+        "$7",
+        "$56",
+        "$8"
+      ]
+    },
+    "ledger": {
+      "output": "A workshop makes 7 new lamps that sell for $8 each | PRODUCT | PLUS | 7*8",
+      "complete": true
+    },
+    "stage_sha256": "c5892374804f559b12fc01665f114415868ffc9b79bc6a1acf91ad992d79d180",
+    "row_sha256": "84272bd36d796a88836be32561afc720ee47b1a1f4c1db354b1b1d07ead70832",
+    "input_ids_sha256": "f1ba07c082f4290a283a6a3e231191964d3ece60a77909dbd511fce25cde4737",
+    "token_count": 23,
+    "token_sha256": "b4632fd6d898f7a8570ab7d7890dd62d3536626067ca0f00900d548746cf98e9",
+    "output_sha256": "87743fff6410bbf05100e7e173248d8e818edd92ec5174aaad98eb5a26913dfd"
+  },
+  {
+    "name": "historical_disagreement",
+    "case": {
+      "stem": "A gallery resells a used sculpture for $240 and pays a curator $18 for new restoration work.",
+      "options": [
+        "This has no effect on GDP.",
+        "This will increase GDP by $258.",
+        "This will increase GDP by $18."
+      ]
+    },
+    "ledger": {
+      "output": "A gallery resells a used sculpture for $240 | TRANSFER | ZERO | 240\npays a curator $18 for new restoration work | SERVICE | PLUS | 18",
+      "complete": true
+    },
+    "stage_sha256": "c7004185c0cc022858a5f6e26f5266fabdeb1e6954bb010b55131ebfb45bf5b0",
+    "row_sha256": "04e0141cf9f94ae3c94640e6277cfd9f3ab9dd1235010e8db85209a4d1eab83b",
+    "input_ids_sha256": "795d2c400e67a3b5300bd37d2cb461b89250a5cf00f526954b3fef4b7d77a7a1",
+    "token_count": 43,
+    "token_sha256": "9c29e3e4647ba59116d483b4c869c5e2994959ea6151072c25c86a95141dcccc",
+    "output_sha256": "3399239cf8935c038dd88bb7b835cb807004c0d1eb6541a263b1b5ecd2250964"
+  }
+]

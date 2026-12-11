@@ -1,0 +1,57 @@
+{
+  "archive_model_forwards": 0,
+  "checked_geometry_pairs": 6,
+  "exact_grades": {
+    "qwen-choice": {
+      "archive_correct": 59,
+      "correct": 91,
+      "dev_correct": 32,
+      "exact_bytes": 155,
+      "exact_incumbent_carries": 149,
+      "parsed": 155,
+      "trigger_correct": 3
+    },
+    "scoped": {
+      "archive_correct": 58,
+      "correct": 92,
+      "dev_correct": 34,
+      "exact_bytes": 155,
+      "exact_incumbent_carries": 149,
+      "parsed": 155,
+      "trigger_correct": 4
+    }
+  },
+  "incumbent_correct": 89,
+  "lower_stage_calls": {
+    "qwen-choice": {
+      "decimal_emissions": 140,
+      "measure_reads": 15,
+      "native_reads": 138,
+      "trained_head_reads": 6
+    },
+    "scoped": {
+      "decimal_emissions": 140,
+      "measure_reads": 15,
+      "native_reads": 138
+    }
+  },
+  "matched_baseline_commitments": 2,
+  "native_correct": 88,
+  "native_records_bound": 155,
+  "physical_bf16_heads_verified": 12,
+  "protected_rows_compared_in_custody": 1,
+  "routes": {
+    "qwen-choice": {
+      "game": 11,
+      "native": 138,
+      "trigger": 6
+    },
+    "scoped": {
+      "game": 11,
+      "native": 138,
+      "trigger": 6
+    }
+  },
+  "rows": 155,
+  "trained_row_dot_products_verified": 72
+}

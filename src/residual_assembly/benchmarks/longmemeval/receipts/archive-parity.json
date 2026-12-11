@@ -1,0 +1,40 @@
+{
+  "model_reads_replayed": {
+    "empty_claims": 1,
+    "empty_reads": 1,
+    "grounds": 8,
+    "historical_scalar": 4,
+    "relation_reads": 4,
+    "scalar_claims": 4
+  },
+  "native_policy_calls": 498,
+  "native_token_streams": 500,
+  "newly_generated_archive_tokens": 0,
+  "official_judge_calls": 0,
+  "panels": {
+    "all": {
+      "equal_to_predecessor": 499,
+      "exact_bytes": 500,
+      "rows": 500,
+      "sha256": "432a4718a8d8bc2cadebeb97c45e535c9cdc97e1a4955b2e3f5d3324820ca535",
+      "total_utf8_bytes": 276666
+    },
+    "archive": {
+      "equal_to_predecessor": 300,
+      "exact_bytes": 300,
+      "rows": 300,
+      "sha256": "d8960909c8d6f29bf36911e5a11de8ff40223055226fd67421476832da61f3dc",
+      "total_utf8_bytes": 165663
+    },
+    "dev": {
+      "equal_to_predecessor": 199,
+      "exact_bytes": 200,
+      "rows": 200,
+      "sha256": "c4aa7d775afebdabcebefbdbd3990018b1a3759f9a05f96b7765d2164fc98d44",
+      "total_utf8_bytes": 111003
+    }
+  },
+  "scalar_accepted": 2,
+  "skipped_rows": 0,
+  "sparse_empty_accepted": 1
+}

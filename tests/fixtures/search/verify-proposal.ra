@@ -1,0 +1,13 @@
+target qwen.search
+read cue = "Which location does the report name?"
+check verdict = "The meeting place is the harbor." against cue
+retry cue if verdict is insufficient up to 1
+if verdict is insufficient goto undecided
+collect citations = cue.span, cue, cue.span
+if verdict is contradicted goto disputed
+write answer = "Give the meeting place in one word." from citations
+return answer
+disputed:
+return citations
+undecided:
+return verdict

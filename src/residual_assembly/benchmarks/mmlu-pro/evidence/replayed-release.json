@@ -1,0 +1,26 @@
+{
+  "common_seal": {
+    "cert": "e59e2f667c1674e65defab9a142ac6267ded657b8b4c49edbb8e6cfe233ffb04",
+    "freeze": "c14d5d81ffd78ba443f873b29a3ca27e6ce68f8272106a089c5568c56736d52e",
+    "inputs": "5921a669baf8c8b78a79132c084afed2e1e058bd815cb741bb437bd1745af43d",
+    "prereg": "cade2f0129432639171ab67659afadf9df96ee001d1b53066630646eb6fb8a2b",
+    "seals": {
+      "economics": "5446120511dab6c00ccc1318296ecd0dfecb99847190a92bc11e9d4cd89e1cf7",
+      "original": "26411c5341d58841f62e0c8dc07d3d7117429c86d866f08b5a33b624cc4d5bd5",
+      "transfer": "6260722a391d35f44928f32fb044908d282815b82afbe1087b93cc7b38e66384"
+    },
+    "witnesses": {
+      "economics": "9f95be0bc5d58bcfb248b215f104501c3f9373e84cd98854c470da4d2ee3f7dd",
+      "original": "fe842c5c4d7bd51380231b0ef4271dd54385c6516f80c9a01fb4531b8ca66f9d",
+      "transfer": "3d5ee0d5a611b6b193faf79b697f96628fe94eafe4c02cc2cf031515fa294201"
+    }
+  },
+  "decision_replay": "exact serialized bytes on all three panels",
+  "publisher_masked": true,
+  "replayed_utc": "2026-12-11T04:35:28.807400+00:00",
+  "verified_witnesses": {
+    "economics": "9f95be0bc5d58bcfb248b215f104501c3f9373e84cd98854c470da4d2ee3f7dd",
+    "original": "fe842c5c4d7bd51380231b0ef4271dd54385c6516f80c9a01fb4531b8ca66f9d",
+    "transfer": "3d5ee0d5a611b6b193faf79b697f96628fe94eafe4c02cc2cf031515fa294201"
+  }
+}

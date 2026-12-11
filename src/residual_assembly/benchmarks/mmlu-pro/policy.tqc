@@ -1,0 +1,292 @@
+{
+  "format": "ra.policy/1",
+  "target": "qwen.policy",
+  "operands": {
+    "policy": "mmlu",
+    "inputs": {
+      "row": "json"
+    },
+    "steps": [
+      {
+        "let": "packet",
+        "call": "validate",
+        "args": [
+          "row"
+        ]
+      },
+      {
+        "let": "ordinary",
+        "call": "native_answer",
+        "args": [
+          "packet"
+        ]
+      },
+      {
+        "let": "candidates",
+        "call": "conflict_options",
+        "args": [
+          "packet",
+          "ordinary"
+        ]
+      },
+      {
+        "let": "margins",
+        "call": "relation_margins",
+        "args": [
+          "packet",
+          "candidates"
+        ]
+      },
+      {
+        "let": "rank",
+        "call": "top_note",
+        "args": [
+          "margins"
+        ]
+      },
+      {
+        "let": "bound",
+        "call": "grounded_read",
+        "args": [
+          "packet",
+          "rank"
+        ]
+      },
+      {
+        "let": "prior",
+        "call": "prior_answer",
+        "args": [
+          "ordinary",
+          "candidates",
+          "rank",
+          "bound"
+        ]
+      },
+      {
+        "let": "admitted",
+        "call": "monetary_scope",
+        "args": [
+          "packet"
+        ]
+      },
+      {
+        "return": "prior",
+        "unless": "admitted"
+      },
+      {
+        "let": "axis",
+        "call": "measured_axis",
+        "args": [
+          "packet"
+        ]
+      },
+      {
+        "let": "gdp",
+        "call": "is_gdp",
+        "args": [
+          "axis"
+        ]
+      },
+      {
+        "return": "prior",
+        "unless": "gdp"
+      },
+      {
+        "let": "events",
+        "call": "bind_ledger",
+        "args": [
+          "packet"
+        ]
+      },
+      {
+        "let": "grounded",
+        "call": "complete_events",
+        "args": [
+          "events"
+        ]
+      },
+      {
+        "return": "prior",
+        "unless": "grounded"
+      },
+      {
+        "let": "value",
+        "call": "cash_total",
+        "args": [
+          "events"
+        ]
+      },
+      {
+        "let": "alternatives",
+        "call": "prove_options",
+        "args": [
+          "packet",
+          "events",
+          "value"
+        ]
+      },
+      {
+        "let": "slot",
+        "call": "unique_option",
+        "args": [
+          "alternatives"
+        ]
+      },
+      {
+        "let": "supported",
+        "call": "has_option",
+        "args": [
+          "slot"
+        ]
+      },
+      {
+        "return": "prior",
+        "unless": "supported"
+      },
+      {
+        "let": "writable",
+        "call": "unprotected",
+        "args": [
+          "packet",
+          "ordinary",
+          "bound"
+        ]
+      },
+      {
+        "return": "prior",
+        "unless": "writable"
+      },
+      {
+        "let": "next",
+        "call": "option_letter",
+        "args": [
+          "slot"
+        ]
+      },
+      {
+        "return": "next"
+      }
+    ]
+  },
+  "ports": {
+    "validate": {
+      "inputs": [
+        "json"
+      ],
+      "output": "json"
+    },
+    "native_answer": {
+      "inputs": [
+        "json"
+      ],
+      "output": "text"
+    },
+    "conflict_options": {
+      "inputs": [
+        "json",
+        "text"
+      ],
+      "output": "json"
+    },
+    "relation_margins": {
+      "inputs": [
+        "json",
+        "json"
+      ],
+      "output": "json"
+    },
+    "top_note": {
+      "inputs": [
+        "json"
+      ],
+      "output": "int"
+    },
+    "grounded_read": {
+      "inputs": [
+        "json",
+        "int"
+      ],
+      "output": "bool"
+    },
+    "prior_answer": {
+      "inputs": [
+        "text",
+        "json",
+        "int",
+        "bool"
+      ],
+      "output": "text"
+    },
+    "monetary_scope": {
+      "inputs": [
+        "json"
+      ],
+      "output": "bool"
+    },
+    "measured_axis": {
+      "inputs": [
+        "json"
+      ],
+      "output": "text"
+    },
+    "is_gdp": {
+      "inputs": [
+        "text"
+      ],
+      "output": "bool"
+    },
+    "bind_ledger": {
+      "inputs": [
+        "json"
+      ],
+      "output": "json"
+    },
+    "complete_events": {
+      "inputs": [
+        "json"
+      ],
+      "output": "bool"
+    },
+    "cash_total": {
+      "inputs": [
+        "json"
+      ],
+      "output": "text"
+    },
+    "prove_options": {
+      "inputs": [
+        "json",
+        "json",
+        "text"
+      ],
+      "output": "json"
+    },
+    "unique_option": {
+      "inputs": [
+        "json"
+      ],
+      "output": "int"
+    },
+    "has_option": {
+      "inputs": [
+        "int"
+      ],
+      "output": "bool"
+    },
+    "unprotected": {
+      "inputs": [
+        "json",
+        "text",
+        "bool"
+      ],
+      "output": "bool"
+    },
+    "option_letter": {
+      "inputs": [
+        "int"
+      ],
+      "output": "text"
+    }
+  },
+  "result": "text"
+}

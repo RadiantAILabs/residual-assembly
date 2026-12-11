@@ -1,0 +1,55 @@
+{
+  "row": {
+    "version": 1,
+    "width": 3,
+    "native": {
+      "payloads": [
+        "C"
+      ],
+      "declarations": [
+        "C"
+      ],
+      "last_line": "C",
+      "channel": "final",
+      "think_closed": true,
+      "mentions": []
+    },
+    "form": [
+      0,
+      0
+    ],
+    "search": null,
+    "screen": [
+      1,
+      2
+    ],
+    "axis": {
+      "mode": "explicit",
+      "request": [
+        "GDP"
+      ],
+      "alternatives": [],
+      "kinds": [
+        "scalar"
+      ],
+      "numeric": 3,
+      "supporting": 0
+    },
+    "case": {
+      "stem": "Mina’s cooperative (a small bakery) pays a mediator $18 after buying 3 already-issued shares. Calculate GDP for this economy.",
+      "options": [
+        "$18",
+        "$0",
+        "$54"
+      ]
+    },
+    "ledger": {
+      "model_manifest": "a53e2ca5562b40bc8d428b44b3be556d84a3078e7e65d9a51c5bb31e265df8dd",
+      "case_sha256": "a353a00736421163488c11143d8d077ab3e773e8d845b0ef67e7ed9c2be2fe90",
+      "call_sha256": "6b1f29d87bc59b775d39f88241260fd55bdeb37da059508a3719aab524354d53",
+      "output_sha256": "d2660d9f31600559e4db865d284dd6a4fe6d85dff14bdc265da9fa6e123e1691",
+      "output": "Unresolved (aucun résultat).",
+      "complete": true
+    }
+  }
+}

@@ -1,0 +1,318 @@
+{
+  "format": "ra.policy/1",
+  "target": "qwen.policy",
+  "operands": {
+    "policy": "livecode",
+    "inputs": {
+      "row": "json"
+    },
+    "steps": [
+      {
+        "let": "evidence",
+        "call": "authenticate",
+        "args": [
+          "row"
+        ]
+      },
+      {
+        "let": "native",
+        "call": "native_answer",
+        "args": [
+          "evidence"
+        ]
+      },
+      {
+        "let": "stalled",
+        "call": "stalled_prefix",
+        "args": [
+          "evidence"
+        ]
+      },
+      {
+        "let": "handoff",
+        "call": "historical_writer",
+        "args": [
+          "evidence",
+          "stalled",
+          "native"
+        ]
+      },
+      {
+        "let": "permitted",
+        "call": "window_contract",
+        "args": [
+          "evidence",
+          "stalled"
+        ]
+      },
+      {
+        "let": "window",
+        "call": "highest_mass",
+        "args": [
+          "evidence",
+          "permitted"
+        ]
+      },
+      {
+        "let": "stream",
+        "call": "matched_writer",
+        "args": [
+          "evidence",
+          "permitted",
+          "window",
+          "handoff"
+        ]
+      },
+      {
+        "let": "middle",
+        "call": "select",
+        "args": [
+          "permitted",
+          "stream",
+          "handoff"
+        ]
+      },
+      {
+        "let": "source",
+        "call": "publisher_source",
+        "args": [
+          "evidence",
+          "middle"
+        ]
+      },
+      {
+        "let": "inversion",
+        "call": "inverse_proposal",
+        "args": [
+          "evidence",
+          "source"
+        ]
+      },
+      {
+        "let": "direction",
+        "call": "inverse_read",
+        "args": [
+          "evidence",
+          "inversion"
+        ]
+      },
+      {
+        "let": "checked",
+        "call": "inverse_public_pass",
+        "args": [
+          "evidence",
+          "source",
+          "inversion",
+          "middle"
+        ]
+      },
+      {
+        "let": "inverse",
+        "call": "select",
+        "args": [
+          "direction",
+          "checked",
+          "middle"
+        ]
+      },
+      {
+        "let": "base",
+        "call": "index_base",
+        "args": [
+          "evidence",
+          "source",
+          "handoff"
+        ]
+      },
+      {
+        "let": "edits",
+        "call": "index_options",
+        "args": [
+          "evidence",
+          "base"
+        ]
+      },
+      {
+        "let": "admitted",
+        "call": "public_example_survivors",
+        "args": [
+          "evidence",
+          "edits"
+        ]
+      },
+      {
+        "let": "order",
+        "call": "menu_read",
+        "args": [
+          "evidence",
+          "edits"
+        ]
+      },
+      {
+        "let": "menu",
+        "call": "first_passing_edit",
+        "args": [
+          "edits",
+          "admitted",
+          "order",
+          "middle"
+        ]
+      },
+      {
+        "let": "union",
+        "call": "conflict_safe_union",
+        "args": [
+          "middle",
+          "inverse",
+          "menu"
+        ]
+      },
+      {
+        "let": "answer",
+        "call": "materialize",
+        "args": [
+          "evidence",
+          "union"
+        ]
+      },
+      {
+        "return": "answer"
+      }
+    ]
+  },
+  "ports": {
+    "authenticate": {
+      "inputs": [
+        "json"
+      ],
+      "output": "json"
+    },
+    "native_answer": {
+      "inputs": [
+        "json"
+      ],
+      "output": "json"
+    },
+    "stalled_prefix": {
+      "inputs": [
+        "json"
+      ],
+      "output": "bool"
+    },
+    "historical_writer": {
+      "inputs": [
+        "json",
+        "bool",
+        "json"
+      ],
+      "output": "json"
+    },
+    "window_contract": {
+      "inputs": [
+        "json",
+        "bool"
+      ],
+      "output": "bool"
+    },
+    "highest_mass": {
+      "inputs": [
+        "json",
+        "bool"
+      ],
+      "output": "int"
+    },
+    "matched_writer": {
+      "inputs": [
+        "json",
+        "bool",
+        "int",
+        "json"
+      ],
+      "output": "json"
+    },
+    "publisher_source": {
+      "inputs": [
+        "json",
+        "json"
+      ],
+      "output": "json"
+    },
+    "inverse_proposal": {
+      "inputs": [
+        "json",
+        "json"
+      ],
+      "output": "json"
+    },
+    "inverse_read": {
+      "inputs": [
+        "json",
+        "json"
+      ],
+      "output": "bool"
+    },
+    "inverse_public_pass": {
+      "inputs": [
+        "json",
+        "json",
+        "json",
+        "json"
+      ],
+      "output": "json"
+    },
+    "index_base": {
+      "inputs": [
+        "json",
+        "json",
+        "json"
+      ],
+      "output": "json"
+    },
+    "index_options": {
+      "inputs": [
+        "json",
+        "json"
+      ],
+      "output": "json"
+    },
+    "public_example_survivors": {
+      "inputs": [
+        "json",
+        "json"
+      ],
+      "output": "json"
+    },
+    "menu_read": {
+      "inputs": [
+        "json",
+        "json"
+      ],
+      "output": "json"
+    },
+    "first_passing_edit": {
+      "inputs": [
+        "json",
+        "json",
+        "json",
+        "json"
+      ],
+      "output": "json"
+    },
+    "conflict_safe_union": {
+      "inputs": [
+        "json",
+        "json",
+        "json"
+      ],
+      "output": "json"
+    },
+    "materialize": {
+      "inputs": [
+        "json",
+        "json"
+      ],
+      "output": "text"
+    }
+  },
+  "result": "text"
+}

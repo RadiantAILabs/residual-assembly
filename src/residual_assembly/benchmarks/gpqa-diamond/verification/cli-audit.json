@@ -1,0 +1,22 @@
+{
+  "ordinary_cli": {
+    "value": "Answer: B",
+    "utf8_bytes": 9,
+    "sha256": "eac929eed448f728fe2af8bd5c315c93aab4fc36445b5c1fb5fa2c7186e4e6ae"
+  },
+  "development26": {
+    "entries": 26,
+    "full_trace_decision_matches": 26
+  },
+  "physics12": {
+    "entries": 12,
+    "full_trace_decision_matches": 12
+  },
+  "physics3": {
+    "entries": 3,
+    "full_trace_decision_matches": 3
+  },
+  "contradictory_literal_exit": 2,
+  "recompiled_policy_sha256": "b65c89168f3f61a66d54578c2aee3070519a88c9c1ef6815ba4ceba6f86b9187",
+  "torch_loaded_in_replay": false
+}

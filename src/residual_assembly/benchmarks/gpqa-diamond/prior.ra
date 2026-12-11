@@ -1,0 +1,14 @@
+target qwen.policy
+policy gpqa
+input row: json
+let evidence = prior_readings(row)
+let native = native_letter(evidence)
+let pair = candidate_pair(evidence, native)
+let forward = forward_vote(evidence, pair)
+let reverse = reverse_vote(evidence, pair)
+let blind = blind_prediction(evidence)
+let match = match_prediction(evidence, blind, pair)
+let agree = guard_agreement(match, forward, reverse)
+let incumbent = select(agree, match, native)
+let prior = original_output(evidence, native, incumbent)
+return prior

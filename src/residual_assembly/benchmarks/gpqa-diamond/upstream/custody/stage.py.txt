@@ -1,0 +1,3 @@
+def verify():
+    for name,digest in load(S/'PRE-OUTCOME-FREEZE.json')['files'].items():
+        require(sha(ROOT/name)==digest,'Release differs '+name)

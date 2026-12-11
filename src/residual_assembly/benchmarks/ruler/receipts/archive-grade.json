@@ -1,0 +1,20 @@
+{
+  "macro_percent": "18917/195",
+  "rows": 1300,
+  "task_credit": {
+    "cwe": "499/5",
+    "fwe": "298/3",
+    "niah_multikey_1": "100",
+    "niah_multikey_2": "100",
+    "niah_multikey_3": "100",
+    "niah_multiquery": "100",
+    "niah_multivalue": "100",
+    "niah_single_1": "100",
+    "niah_single_2": "100",
+    "niah_single_3": "100",
+    "qa_1": "94",
+    "qa_2": "68",
+    "vt": "100"
+  },
+  "total_credit": "18917/15"
+}

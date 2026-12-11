@@ -1,0 +1,42 @@
+# Captured reading contract
+
+`prepare.py` is the reusable capture adapter. `policy.ra` operates on its projected JSON. Each projected object has a closed set of fields. Array order is significant. All SHA-256 strings are 64 lower-case hex digits. Text digests use exact UTF-8 bytes unless a field specifies case folding or canonical JSON. The small complete example and its synthetic capture demonstrate both interfaces. [Projected example](fixtures/cli-example.json) · [Capture](fixtures/synthetic-capture.json)
+
+## Policy entry
+
+| Field under `row` | Meaning |
+|---|---|
+| `schema` | Literal `gpqa.qwen-readings.v1`. |
+| `model_manifest` | SHA-256 of the pinned nine-file Qwen manifest, `a53e2ca5562b40bc8d428b44b3be556d84a3078e7e65d9a51c5bb31e265df8dd`. |
+| `source_sha256` | Original prompt UTF-8 digest for source correlation. |
+| `layout` | `four_options` after the original parser succeeds, or `unparsed` on its structural/positional abstention. |
+| `native` | `markers` contains the extractor's A–D or null reading for **every** native answer payload in source order. `mentions` records A–D occurrences matching the decision-phrase regex in the pre-boundary reasoning. `thinking_closed` records the presence of the closing boundary. `sha256` binds the exact final-channel text. Optional `text` supplies those literal bytes. When provided the runtime checks both the digest and the entire marker list. |
+| `guard` | Null when the parsed native trace supplies no qualifying pair. Otherwise the four individual search calls and their source bindings, described below. A missing required guard is invalid. |
+| `views` | Three ordered objects for a parsed input or an empty list for a parser abstention. `null` is accepted only by the separate prior-only program for unmeasured rotations. |
+
+A view has `order` (display index to zero-based original index), four finite `logits` in **display** order, the rendered `prompt_sha256`, `input_tokens`, and two disjoint half-open token `ranges` preceding the final query. All three permutations are fixed. The scores are float32 log-sum-exp across bare and space-prefixed one-token aliases. Ship the original numeric values, including exact ties. The runtime derives every ranked letter from these scores.
+
+### Search calls
+
+The `question` and two `notes` in `guard` are `{sha256, chars}` descriptors of exact UTF-8 and Unicode character length. The notes are B then C and carry sorted **original** candidate letters. The option map is recomputed from the native trace. No private option text is necessary for replay.
+
+* `forward` and `reverse` each contain `first_yes_no` with two [Yes, No] pairs in B,C order and `unread_logits` for those same two addresses. Selecting first leaves a singleton eligible address for rival, so its unrestricted maximum cannot change this read. `writer_sources` contains two `{role, source_sha256, note_chars}` objects in the order delivered to that writer. The runtime verifies both against the recomputed source order and full note spans. `ground` contains the ground step's `op`, `status`, `address` (null), full `source_sha256`, optional `span`, `slice_fold_sha256` and `value_fold_sha256`. The hashes compare the original substring and emitted value after Unicode case folding. `writer` contains `letter_bytes`, the ASCII byte of the **individual Qwen writer's** entire stripped payload if it is an A–D letter, otherwise an empty array. `single_token` is its original token ID if the answer had one token, otherwise null. A non-returning search call projects to null.
+* `blind` records `question_sha256`, `prediction_sha256` of the returned question-only prediction, and `nonblank_chars` (length after stripping whitespace). A non-returning call is null. The prediction body stays in upstream custody. Its length checks the archived nonblank condition. Its digest binds the following matcher input.
+* `match` records the same `prediction_sha256`, ordered `note_sha256` pair and `yes_no` scores for the two candidate notes. A skipped or non-returning match is null. Relative Yes-minus-No margin can select a note even when both margins are negative. No minimum lead is required.
+
+Source digests never choose a letter. They check correspondence between stages or preserve an opaque native byte stream on passthrough. Full generation, tokenization and per-row prompt reconstruction require the original authorized caller's bytes. A structurally valid capture alone cannot attest that a model produced its numbers. The archive verifier pins the distributed projections and verifies the original decision digests. For imports, the rotation recorder must seal its own complete per-case receipt (case identity, prompt hash, order, geometry and scores together) at measurement time. Supply its independently held canonical JSON digest as required `--rotation-sha256 HEX` or the keyword argument `rotation_sha256`. Deriving this pin from the submitted mixed capture cannot establish provenance. `--sha256 HEX` optionally pins the complete transport file as well. The local producer binds the rotations at the measurement boundary. The trusted synthetic pin is in `fixtures/synthetic-rotations.sha256`.
+
+## Capture adapter
+
+Pass one JSON object with exactly `case`, `native`, `rotations` and `search`. The intended raw source is the local producer or equivalent genuine single-stage Qwen receipts. Put only a trusted, benign prompt in a fresh case.
+
+* `case` is exactly `{id,benchmark,prompt}`. Benchmark is `gpqa_diamond`. Parse the original prompt format, with a preamble, a blank line, the question and consecutive A: through D: option lines. No grade or policy selection is a case field.
+* `native` is the ordinary sampled receipt. It carries the same ID and canonical case SHA-256, model manifest, raw decoded generation, token IDs, final-channel prediction, EOS/length status and historical sampling settings. The adapter checks the terminal token and final-channel bytes and extracts its own markers. Canonical JSON digests use sorted keys, compact separators, UTF-8 and the Python default ASCII escaping. The native receipt's rendered chat-prompt digest can legitimately differ from the original prompt digest in `rotations`.
+* `rotations` is the per-row rank readout with matching ID, model manifest and original prompt digest. Archive top choices, gaps and consensus fields are discarded by the adapter.
+* `search` is null when the trace yields no pair. For a pair it has exactly `forward`, `reverse`, `blind` and `match`. Each is `{packet,receipt}` using the original qwen.search trace schema. Match is null if the blind prediction did not return nonblank text. Forward and reverse use identical packets with the stripped question and notes `Proposed option L. <original choice>`. Blind has just the question at A. The match packet appends the exact blind text with the legacy join string in `prepare.JOIN`. The adapter checks read prompts, candidate scorer prefixes/suffixes, note spans and writer payloads. It projects only model evidence and source geometry. See the actual program sources and adapters. [Programs](upstream/programs/) · [Capture adapter](prepare.py)
+
+## Custody and grading
+
+`fixtures/*.jsonl` cohort entries contain the full normal policy input, one wrapped row per line. The two `*.views.jsonl` files are separate, labeled-by-source projections of the original numerical rotation receipts. Their IDs are join keys outside the policy input. A record's ordered full input digest and its original receipt references are in `verification/*.provenance.json`. For the original guard calls the ledger gives the packet and receipt SHA for each stage. Physics embeds the four traces inside an authenticated pair receipt. Token-list digests identify externally held native tokens without distributing a decodable corpus.
+
+`verification/*.grades.json` contains panel aggregates, original evaluator receipt hashes and whole-vector commitments only. Output-vector equality links the new run to the archived grade. Individual correctness vectors remain with the custodian. For the 26 records, the original scorer used observed native/prior grades and a dated all-errors count for the changed rank letter. For the physics panels official and no-guess scores agreed. Prediction has no argument or file access path for this evidence. The separate synthetic CLI expected-value file supplies a completely public unit-test key.

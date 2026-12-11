@@ -1,0 +1,108 @@
+{
+  "core/src/residual_assembly/policies/mmlu_accounting.py": {
+    "root": "overnight",
+    "source": "mmlu_accounting/study/accounting.py",
+    "source_sha256": "5b15ae197184301dd83c0f663422614d16de59e5fc86e2c3d02af62b00a2bc6e",
+    "symbols": null
+  },
+  "core/src/residual_assembly/policies/mmlu_gdp_options.py": {
+    "root": "overnight",
+    "source": "mmlu_accounting/study/gdp_options.py",
+    "source_sha256": "38425d98589e3fe940ce011fc4a2efdb01fdd2ca5805fed22368fbf7eba37d5d",
+    "symbols": null
+  },
+  "core/src/residual_assembly/policies/mmlu_axis.py": {
+    "root": "overnight",
+    "source": "mmlu_literal_axis/study/axis.py",
+    "source_sha256": "76178bc220b185420651ad98cfd0ea2efe8524dffaf73c41c80f1deb2af90f8b",
+    "symbols": null
+  },
+  "core/src/residual_assembly/policies/mmlu_denomination.py": {
+    "root": "overnight",
+    "source": "mmlu_literal_axis/study/denomination.py",
+    "source_sha256": "d127eb1a36aafec47026ba0f1f074960b9509c9244313d0286c4ce755fcfeee0",
+    "symbols": null
+  },
+  "core/src/residual_assembly/policies/mmlu_span.py": {
+    "root": "benchmark",
+    "source": "current-core/451d407fccea849782c1986028b88c32bf1dd8e9a7774f155efeb92cdaf51754/src/residual_assembly/backends/qwen35/search_fields.py",
+    "source_sha256": "b2495f154d682f0cc00aca676b1d756ace84abd0c61eae87a9595724b70e9836",
+    "symbols": [
+      "_value_span"
+    ]
+  },
+  "core/src/residual_assembly/policies/mmlu_ground.py": {
+    "root": "overnight",
+    "source": "mmlu_zero/study/operator_zero.py",
+    "source_sha256": "99500ada3dfae60a4ebefcb5fc7505389e1b7937b1a267fa7a8dd8250c42b303",
+    "symbols": [
+      "quote_location"
+    ]
+  },
+  "core/src/residual_assembly/policies/mmlu_calculation.py": {
+    "root": "overnight",
+    "source": "mmlu_repair2/study/calculation.py",
+    "source_sha256": "0a069a8990a8bb690a161323761970d2085311952b61007ce10c9a5012925092",
+    "symbols": [
+      "NUMBER",
+      "LITERAL",
+      "SCALAR",
+      "DELTA",
+      "ZERO",
+      "bindings",
+      "scalar"
+    ]
+  },
+  "core/src/residual_assembly/policies/mmlu_currency.py": {
+    "root": "overnight",
+    "source": "mmlu_flow_binding/revisions/relational/relational.py",
+    "source_sha256": "ec18b86435aa6ea07db3e81b415f3c6638b118cf0bb412d3a53b17ed8323aeba",
+    "symbols": [
+      "CURRENCY"
+    ]
+  },
+  "core/src/residual_assembly/policies/mmlu_ledger.py": {
+    "root": "overnight",
+    "source": "mmlu_literal_axis/study/semantics.py",
+    "source_sha256": "70040ce50f14f543730b9a6ce0bcf11deca3bf065fdc374fbb36680ae661c45c",
+    "symbols": [
+      "CLASSIFY",
+      "DOMESTIC",
+      "fields"
+    ]
+  },
+  "package/producers/ledger.ra": {
+    "root": "overnight",
+    "source": "mmlu_literal_axis/study/ledger.ra",
+    "source_sha256": "77c3db1a25b19c07bccb63e6ed8a80b73599da1231ee73788743c585f3101ffd",
+    "symbols": null
+  },
+  "package/producers/bound.ra": {
+    "root": "benchmark",
+    "source": "choice-reader/bound-options/runs/621c551d65b58c43bfbd8898e898637a4139523a1dfca11e95e585f5403e437a/programs/mmlu-bound.ra",
+    "source_sha256": "4b492e06e525ac69ed56a37afa46da7ea88eafb210a8fd2d0d23eb471a596e62",
+    "symbols": null
+  },
+  "core/src/residual_assembly/policies/mmlu_native.py": {
+    "root": "overnight",
+    "source": "mmlu/study/pair.py",
+    "source_sha256": "0ccb5ab2e18314e607e379390214d1f5616a9bde5e9a83dbc9ddd370214a69ee",
+    "symbols": [
+      "LETTERS",
+      "MENTION",
+      "strict_final"
+    ]
+  },
+  "core/src/residual_assembly/policies/mmlu_extraction.py": {
+    "root": "benchmark",
+    "source": "vendor/gym/mcqa.py",
+    "source_sha256": "5be635db7ed9c18da5cd7539e11d07c6be82c4cc3c70fe988194120385782238",
+    "symbols": null
+  },
+  "package/fixtures/accounting_units.py": {
+    "root": "overnight",
+    "source": "mmlu_accounting/study/fixtures.py",
+    "source_sha256": "053dacf217773c04211225ae73d0476a53d2c311c68c9dedb8de2ed1fb5f1151",
+    "symbols": null
+  }
+}

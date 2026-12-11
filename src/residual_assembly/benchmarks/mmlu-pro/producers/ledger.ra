@@ -1,0 +1,5 @@
+target qwen.compose
+generate begin_ledger from input.tokens for 1:
+    emit tokens as opening
+generate finish_ledger from input.tokens + opening for 95:
+    emit tokens as entries

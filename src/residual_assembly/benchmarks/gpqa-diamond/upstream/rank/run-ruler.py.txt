@@ -1,0 +1,69 @@
+import gzip
+import hashlib
+import json
+import math
+from pathlib import Path
+import sys
+import torch
+from engine import Engine
+from profiles import verify_model
+from reader import FirstDecision
+from addressed_attention import prefer_passages
+from options import parse,support
+
+path,file,suite,start,end=sys.argv[1:]
+engine=Engine(Path(path),"cuda",profile="posttrained")
+pin=verify_model(Path(path),"posttrained")
+tok=engine.tok
+@torch.inference_mode()
+def measure(row):
+    parsed=parse(suite,row["prompt"])
+    if parsed is None:
+        return dict(vote=None,reason="option schema or positional reference",views=[])
+    q,choices,doc=parsed
+    text=support(doc,q,choices,tok)
+    question=(("Source passages:\n"+text+"\n\n") if text else "")+"Question:\n"+q
+    views=[]
+    n=len(choices)
+    for shift in sorted({0,1,n//2}):
+        order=[(j+shift)%n for j in range(n)]
+        options="\n".join(f"{chr(65+j)}. {choices[k]}" for j,k in enumerate(order))
+        head="Select the single best answer.\n\n"
+        sep="\n\nOptions:\n"
+        user=head+question+sep+options+"\n\nGive only the letter."
+        prompt=tok.apply_chat_template([dict(role="user",content=user),dict(role="assistant",content="Answer:")],
+                       tokenize=False,enable_thinking=False,continue_final_message=True)
+        begin=prompt.index(user)+len(head)
+        enc=tok(prompt,add_special_tokens=False,return_offsets_mapping=True)
+        ranges=[]
+        for a,b in [(begin,begin+len(question)),(begin+len(question+sep),begin+len(question+sep+options))]:
+            p=[j for j,(x,y) in enumerate(enc.offset_mapping) if a<y and b>x]
+            ranges.append((p[0],p[-1]+1))
+        wrapped=FirstDecision(engine.model,len(enc.input_ids),ranges,prefer_passages)
+        cache=None
+        for chunk in torch.tensor([enc.input_ids],device="cuda").split(1024,dim=1):
+            out=wrapped(input_ids=chunk,past_key_values=cache,use_cache=True,logits_to_keep=1)
+            cache=out.past_key_values
+        assert wrapped.fires==1
+        logits=out.logits[0,-1].float()
+        values=[]
+        for j in range(n):
+            char=chr(65+j)
+            ids={tok.encode(x,add_special_tokens=False)[0] for x in (char," "+char)
+                 if len(tok.encode(x,add_special_tokens=False))==1}
+            values.append(float(torch.logsumexp(logits[sorted(ids)],0)))
+        best,second=sorted(range(n),key=lambda j:-values[j])[:2]
+        views.append(dict(choice=chr(65+order[best]),gap=values[best]-values[second],order=order,logits=values,
+                          prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),input_tokens=len(enc.input_ids),ranges=ranges))
+    winner=views[0]["choice"]
+    admit=all(v["choice"]==winner and v["gap"]>=math.log(4) for v in views)
+    return dict(vote=winner if admit else None,reason="consensus" if admit else "defer",views=views)
+with gzip.open(file,"rt") as f:
+    rows=[json.loads(line) for line in f]
+with open("predictions.jsonl","x") as dest:
+    for i in range(int(start),int(end)):
+        row=rows[i]
+        assert set(row)=={"id","benchmark","prompt"} and row["benchmark"]==suite
+        r=measure(row)
+        r.update(id=row["id"],index=i,suite=suite,model_manifest=pin,source_sha256=hashlib.sha256(row["prompt"].encode()).hexdigest())
+        print(json.dumps(r),file=dest,flush=True)

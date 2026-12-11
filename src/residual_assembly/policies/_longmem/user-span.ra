@@ -1,0 +1,4 @@
+target qwen.search
+read fact = "Using the original request, copy the shortest exact answer phrase from the relevant utterance. For what someone asked for, quote their relevant question. For a named resource, give its name alone." from unread for 40 tokens
+collect evidence = fact
+return fact

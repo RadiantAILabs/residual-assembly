@@ -1,0 +1,4 @@
+{"stage": "game", "tick": 1, "key": "R", "state": {"event": "MOVE", "heading": "R", "body": ["l9", "m9", "n9"], "food": "o9"}, "closed": false}
+{"stage": "game", "tick": 2, "key": "R", "state": {"event": "GROW", "heading": "R", "body": ["l9", "m9", "n9", "o9"], "food": "i14"}, "closed": false}
+{"stage": "game", "tick": 3, "key": "R", "state": {"event": "DEAD", "heading": "R", "body": ["l9", "m9", "n9", "o9"], "food": "i14"}, "closed": true}
+{"stage": "complete", "forwards": 960, "closed": true}

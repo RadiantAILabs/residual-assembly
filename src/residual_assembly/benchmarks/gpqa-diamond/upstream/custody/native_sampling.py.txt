@@ -1,0 +1,65 @@
+@torch.inference_mode()
+def predict(engine, row, oracle_prompts, ruler_prefixes, max_new_tokens=None):
+    item = row
+    if row['benchmark'] == 'longmemeval':
+        item = dict(row, prompt=oracle_prompts[row['id']])
+    prompt, thinking = render(engine.tok, item, 'posttrained')
+    if row['benchmark'] == 'ruler64k' and ruler_prefixes:
+        prefix = ruler_prefixes[row['id']]
+        suffix = ' ' + prefix
+        if not row['prompt'].endswith(suffix):
+            raise ValueError('official RULER continuation differs from the frozen input')
+        messages = [{'role': 'user', 'content': row['prompt'][:-len(suffix)]},
+                    {'role': 'assistant', 'content': prefix}]
+        prompt = engine.tok.apply_chat_template(messages, tokenize=False, enable_thinking=False,
+                                                continue_final_message=True)
+    ids = engine.tok.encode(prompt, add_special_tokens=False)
+    name = row['benchmark']
+    limit = max_new_tokens or (128 if name == 'ruler64k' else 32768)
+    if len(ids) + limit > engine.model.config.max_position_embeddings:
+        raise ValueError('input plus decoding limit exceeds checkpoint context')
+    temperature = 1.0 if thinking else 0.7
+    top_p = 0.95 if thinking else 0.8
+    penalty = 0.0 if name == 'livecodebench' else 1.5
+    if name == 'livecodebench':
+        temperature = 0.6
+    seed = int.from_bytes(hashlib.sha256(row['id'].encode()).digest()[:4], 'big')
+    generator = torch.Generator(device='cuda').manual_seed(seed)
+    eos = engine.model.config.eos_token_id
+    eos = {eos} if isinstance(eos, int) else set(eos)
+    started = monotonic()
+    data = torch.tensor([ids], device='cuda')
+    cache = None
+    for chunk in data.split(1024, dim=1):
+        out = engine.model(input_ids=chunk, past_key_values=cache, use_cache=True, logits_to_keep=1)
+        cache = out.past_key_values
+    seen = torch.zeros_like(out.logits[:, -1], dtype=torch.bool)
+    keep_k = TopKLogitsWarper(20)
+    keep_p = TopPLogitsWarper(top_p)
+    tokens = []
+    for step in range(limit):
+        logits = out.logits[:, -1].float()
+        if penalty:
+            logits = logits - penalty * seen
+        logits = keep_p(data, keep_k(data, logits / temperature))
+        next_id = torch.multinomial(logits.softmax(-1), 1, generator=generator)
+        value = next_id.item()
+        tokens.append(value)
+        if value in eos or step + 1 == limit:
+            break
+        seen[0, value] = True
+        out = engine.model(input_ids=next_id, past_key_values=cache, use_cache=True, logits_to_keep=1)
+        cache = out.past_key_values
+    raw = engine.tok.decode(tokens, skip_special_tokens=False)
+    decoded = engine.tok.decode(tokens[:-1] if tokens[-1] in eos else tokens, skip_special_tokens=False)
+    answer, channel = final_text(decoded, thinking)
+    return dict(id=row['id'], benchmark=name, arm='ordinary', prediction=answer,
+                raw_generation=raw, token_ids=tokens, input_tokens=len(ids), input_ids_sha256=digest(ids),
+                case_sha256=digest(row), prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),
+                history_condition='oracle' if name == 'longmemeval' else None,
+                assistant_prefix=bool(name == 'ruler64k' and ruler_prefixes),
+                stop='eos' if tokens[-1] in eos else 'length',
+                answer_channel=channel, reasoning_enabled=thinking, hook=None,
+                elapsed_seconds=monotonic()-started, settings=dict(seed=seed, temperature=temperature,
+                top_p=top_p, top_k=20, presence_penalty=penalty, max_new_tokens=limit))
+

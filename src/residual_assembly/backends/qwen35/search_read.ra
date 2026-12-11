@@ -1,0 +1,5 @@
+target qwen.compose
+generate locate_note from input.tokens for 1:
+    emit tokens as address
+generate read_phrase from input.tokens + address for 18:
+    emit tokens as phrase_continuation

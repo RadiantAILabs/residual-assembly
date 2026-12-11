@@ -1,0 +1,22 @@
+{
+  "row": {
+    "task": "qa_1",
+    "input": "Notes from a toy orchard.\n\nDocument 4:\nIris\nIris tends the pear tree.\n\nDocument 9:\nPond\nThe pond has two reeds.\n\nAnswer the question based on the given documents.\nQuestion: Who tends the pear tree?",
+    "answer_prefix": "The answer is:",
+    "seed": 123,
+    "samples": {
+      "native": {
+        "request_sha256": "332de4122832449efe8f3c7e310e950938905be90d2464c8efc3aeead601902c",
+        "raw_generation": "  Iris\n<|im_end|>",
+        "stop": "eos",
+        "terminal_id": 248046
+      },
+      "top8": {
+        "request_sha256": "bb9f03b23305da60682be582e8398552a2b0d88444a94914820f7c1d6c9c8038",
+        "raw_generation": "Not provided in the documents.<|im_end|>",
+        "stop": "eos",
+        "terminal_id": 248046
+      }
+    }
+  }
+}

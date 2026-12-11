@@ -1,0 +1,8 @@
+target qwen.policy
+policy longbench
+input row: json
+input active: bool
+let empty = empty_text()
+return empty if active
+let generated = native_text(row)
+return generated

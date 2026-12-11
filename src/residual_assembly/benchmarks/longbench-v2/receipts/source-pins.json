@@ -1,0 +1,98 @@
+{
+  "historical_core": {
+    "examples/sum-records.ra": "d1ae428159cff6714029bcc5a58930a3918cadf594436186539c4fffc1c9ea88",
+    "src/residual_assembly/backends/qwen35/board_runtime.py": "68f3d2b1c46f5d9def0851f632479a0bba2f4fec94043672dc11485afd794069",
+    "src/residual_assembly/backends/qwen35/composition.py": "335d04e5ab41724a1d1a9038d0485ab351c5de07d431ac49d0ebcf75b6f1d37c",
+    "src/residual_assembly/backends/qwen35/engine.py": "59b5ee66080331fa43d34b2268447004d23022d46ba85252f37bcb008ebb0669",
+    "src/residual_assembly/backends/qwen35/primitives.py": "0a8287eab95f0be0b6782382d837e92e76046b6641f03367d3a135528f833139",
+    "src/residual_assembly/backends/qwen35/record_runtime.py": "8c7a2eda7569f854f2e0c248ffa19a084cba1c0c6e4a1af0140a9d30772f70ec",
+    "src/residual_assembly/backends/qwen35/search.py": "b7f9010912ea7d8f3fe29eb8d59837b7ceff78936e4ed7cf432f21b240ee00ce",
+    "src/residual_assembly/backends/qwen35/search_evidence.py": "b3c5a0d6f974363e783d1d5bfdc453e0bbf3a8d64077a1c101e5c98cef4618db",
+    "src/residual_assembly/backends/qwen35/search_fields.py": "b2495f154d682f0cc00aca676b1d756ace84abd0c61eae87a9595724b70e9836",
+    "src/residual_assembly/backends/qwen35/search_native.py": "7182780289a9c32a6cf92fc534f93b208c90560b2afde815c96299a46fb79779",
+    "src/residual_assembly/backends/qwen35/search_prompts.py": "4087be92fad6229294af84090f7e8762b499d14bae66cb6d017f7cdbf175afcf",
+    "src/residual_assembly/backends/qwen35/search_relation.py": "40bdc53525ada4071b54ab179449c13ad4ac7d812b8207ad273d5c9567b08ac0"
+  },
+  "historical_core_inventory": "451d407fccea849782c1986028b88c32bf1dd8e9a7774f155efeb92cdaf51754",
+  "integrated_core": {
+    "src/residual_assembly/backends/qwen35/board_runtime.py": "68f3d2b1c46f5d9def0851f632479a0bba2f4fec94043672dc11485afd794069",
+    "src/residual_assembly/backends/qwen35/composition.py": "fac822a4a4c8f79df155c061592e4585bf7d56d8891d992705d98f7c14b8ae2e",
+    "src/residual_assembly/backends/qwen35/engine.py": "81a44763410ed029dc747ead7fb4d9b58c10e1354850859df9d79b2c76fc5d17",
+    "src/residual_assembly/backends/qwen35/primitives.py": "0a8287eab95f0be0b6782382d837e92e76046b6641f03367d3a135528f833139",
+    "src/residual_assembly/backends/qwen35/record_runtime.py": "8c7a2eda7569f854f2e0c248ffa19a084cba1c0c6e4a1af0140a9d30772f70ec",
+    "src/residual_assembly/backends/qwen35/search.py": "b7f9010912ea7d8f3fe29eb8d59837b7ceff78936e4ed7cf432f21b240ee00ce",
+    "src/residual_assembly/backends/qwen35/search_evidence.py": "b3c5a0d6f974363e783d1d5bfdc453e0bbf3a8d64077a1c101e5c98cef4618db",
+    "src/residual_assembly/backends/qwen35/search_fields.py": "b2495f154d682f0cc00aca676b1d756ace84abd0c61eae87a9595724b70e9836",
+    "src/residual_assembly/backends/qwen35/search_native.py": "7182780289a9c32a6cf92fc534f93b208c90560b2afde815c96299a46fb79779",
+    "src/residual_assembly/backends/qwen35/search_prompts.py": "4087be92fad6229294af84090f7e8762b499d14bae66cb6d017f7cdbf175afcf",
+    "src/residual_assembly/backends/qwen35/search_relation.py": "40bdc53525ada4071b54ab179449c13ad4ac7d812b8207ad273d5c9567b08ac0",
+    "src/residual_assembly/compiler/core.py": "918bc7cbb87da5b1da36c966597345d21ab5e2e787e074c90e30f839b1f391ad",
+    "src/residual_assembly/compiler/main.py": "2b2d672afb5dd21e03d18490e895be682e3be04b051cf645580b899cfac44278",
+    "src/residual_assembly/compiler/policy_plan.py": "4c9523d1e59dc47a6de6b029a30eca5a5f087cf22cd9e82a75d7b1e094346d64",
+    "src/residual_assembly/runtime/policy.py": "2440165767c658bfd841059ccbb58d6d139b21f831e590da291a698183b1a0fd",
+    "src/residual_assembly/runtime/qexec.py": "40cb4ee43392488b225a6ad366e3284096cba82be488532ba0a571ba66fe9120"
+  },
+  "passage_freeze_commit": "304782488cdb6426762f7cb2142afb2c8f8363e2",
+  "passage_receipt_commit": "be7454fdd5d34e675ce51e21126343ab6fb8f1a0",
+  "pilot": {
+    "choice-reader/game-totals/measure.ra": "638784d68bf74b2530a1b15e0679eaa2ada5f3d7ce3443f0d623bf82bbde118c",
+    "choice-reader/game-totals/run.py": "66472f6762b804aa65a2034a81f7bf086748910bda5dcd93258c161c5dd7fa7e",
+    "choice-reader/options.py": "21077b2ceca1694d346c4afe243b2af16eb5122d4652840937ce7a8190ea8b49",
+    "engine.py": "30b69f8c5e99558d076f68b661ccfe2ef686c22833242341b368b1e36979fd68",
+    "profiles.py": "8ef6210d1c12f6de1b27fca3a6550fb2c3bbaca1e2d6350766638aac704bf31c",
+    "run-context.py": "036e17c676a04b2054590d936f0cda1fc45f3659bf0f214880877c977a8a4a6b",
+    "score-panel.py": "09bb06729ad804691c9f2634f4f478c36f0fcc5d43200bb2813e4a36eb6c98b2",
+    "vendor/gym/mcqa.py": "5be635db7ed9c18da5cd7539e11d07c6be82c4cc3c70fe988194120385782238"
+  },
+  "plan_checks": {
+    "measure": {
+      "canonical_plan_sha256": "a38348d6d394749618ee0fba0e7cbc78a0fbe2dbe718e71a1f08e336090b3554",
+      "original_serialized_sha256": "fdb6ee2d8aa6169b3624c0e5921532ef6e963647af0e5ca2ba0f22e2f1579826",
+      "same_compiled_operands_and_target": true,
+      "source_sha256": "638784d68bf74b2530a1b15e0679eaa2ada5f3d7ce3443f0d623bf82bbde118c"
+    },
+    "minimum": {
+      "canonical_plan_sha256": "bc2cc2bcc688bf0bd660712231f9e738743af129c848c35b7d215fb1ed5cf5c0",
+      "original_serialized_sha256": "7c839d2e506211ba5f8530579038561ed5d065894ea669f41a8b037053a655f2",
+      "same_compiled_operands_and_target": true,
+      "source_sha256": "ea1141746d821b791c2df6e03a3d48c2d166132f78294f3566ff7510182c42d9"
+    },
+    "run_length": {
+      "canonical_plan_sha256": "e108e08192c0901f31072f57bedb199ab1373ca64a7c4bf8b8fb28451badd529",
+      "original_serialized_sha256": "30cf291bf5329fca10ab47d3880dcd2ca2036cfcae87c2718550018c2c67073f",
+      "same_compiled_operands_and_target": true,
+      "source_sha256": "6a4a8bc1567bdb92c56392c5adbd37813c3a2beb543f69f70fbb74491b5316e2"
+    },
+    "sum-records": {
+      "canonical_plan_sha256": "e8557a4785354cc2ce06401cd341781ace4cde777690c4ec15f9685952dba929",
+      "original_serialized_sha256": "b3e5c071314da83ece7e5e521754995fc27cda239b8fd968e015577903183c14",
+      "same_compiled_operands_and_target": true,
+      "source_sha256": "d1ae428159cff6714029bcc5a58930a3918cadf594436186539c4fffc1c9ea88"
+    },
+    "writer": {
+      "canonical_plan_sha256": "1e5461f9791ac352fa5474d400a2a9435e38cbbc4b0bd8129ddb7590fe7e84a2",
+      "original_serialized_sha256": "3ae9115e7ed89f9f26bb7fa6a7d6395a2efda0594dd0879c0a4dee5087180720",
+      "same_compiled_operands_and_target": true,
+      "source_sha256": "fc68f0a128aef4bfc401d4c7cd8138bb3ba210716df69614f758324e01cc4405"
+    }
+  },
+  "scientific_code": {
+    "longbench_compact/study/package/projection.py": "7f26875f1bf5bcd7cf6aa1c00f31fd6a89805cd1dcdc3ca9be2e5435a78f1a66",
+    "longbench_pair_audit/study/bind.py": "0461f12a321629fc6babac50c721d096aaf9b76399b0e02e9c4b45401bf7cf46",
+    "passage_155/study/frozen/compiled.py": "623b633e81b6a756f14327ca4f5c479c22303aebeaff3a24b373b43a52dff6a9",
+    "passage_155/study/frozen/minimum.ra": "ea1141746d821b791c2df6e03a3d48c2d166132f78294f3566ff7510182c42d9",
+    "passage_155/study/frozen/passage.py": "6f4222d0ead87ab3fd1a6930512e722502ba1354d753dcb281430850693aca15",
+    "passage_155/study/frozen/run_length.ra": "6a4a8bc1567bdb92c56392c5adbd37813c3a2beb543f69f70fbb74491b5316e2",
+    "passage_155/study/inputs/original/frozen_filter.py": "9b8285102f9ba4d140015cda4b06251a8788482918963885814a2dd3b3238099",
+    "passage_155/study/inputs/original/verify.py": "c967e12dd2fee37424783b355d26ef5ef8613c06d00da4f3c5780851b02ea5e4",
+    "passage_155/study/run.py": "6797847a534eaea8763f382be0c6a0bf7d915596f74d84b55745d50fbbb56f2d",
+    "passage_audit/study/frozen_score.py": "2a96bd8727015e35e4171a70adb7c62b352a5a165354ac36510a41ef1bcf2c52",
+    "passage_followup_audit/study/physical_public.py": "51347f3b3a2c80c3fe53cb7b78380c6a50449ff08b8d522d0ea73698567ff2be",
+    "passage_followup_audit/study/qwen_score.py": "f78fa5a09acb5772bfe034a131381c14d72cb906679af8cdcc431d607fc1940d",
+    "passage_qwen/study/package/session.py": "9f21a6f2ae5e12d9538963c785b89701364487684ab651b669c5848a518e5422",
+    "passage_qwen/study/package/staging.py": "70602a33b2e3e44fefa0435cd1641f1722dac36dab2b739b972ac464263e624c",
+    "passage_qwen/study/package/weights.py": "fc31a67ce0d9778ed43a71dfce436e3797ad4fda3195bb25ff34049d1b8bb811",
+    "passage_qwen/study/package/writer.py": "1e35af4835ce5cb455091c27f7002d894a02ef237008d6d06bad5eea333a2055",
+    "passage_qwen/study/package/writer.ra": "fc68f0a128aef4bfc401d4c7cd8138bb3ba210716df69614f758324e01cc4405"
+  }
+}

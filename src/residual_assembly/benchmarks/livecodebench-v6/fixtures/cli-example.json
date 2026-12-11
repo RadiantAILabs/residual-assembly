@@ -1,0 +1,206 @@
+{
+  "row": {
+    "blobs": {
+      "82492dfd17bb3516b860b39bb940659788bd1675c24d102c634bd6dd5568d9b8": "```python\nvalues = list(map(int, input().split()))\nfor i in range(1, len(values) + 1):\n    if values[i] > 0:\n        print(i)\n\n```"
+    },
+    "evidence": {
+      "format": {
+        "nonnumeric": 0,
+        "samples": 0,
+        "structures": 0
+      },
+      "history": null,
+      "model": "a53e2ca5562b40bc8d428b44b3be556d84a3078e7e65d9a51c5bb31e265df8dd",
+      "native": {
+        "answer": "82492dfd17bb3516b860b39bb940659788bd1675c24d102c634bd6dd5568d9b8",
+        "input": "22a1574652d38e3f602bed4a41365943d7b0af493eaed410e3445e38bb9af52d",
+        "last": 248046,
+        "markers": [
+          1,
+          1,
+          0
+        ],
+        "prefix": "ad465048e03b3a834bd1d4d65783aa9920eb72aaca142d6a5873d78323fdb6e8",
+        "prefix_tokens": 47,
+        "receipt": "86276034d686e4317428e25dab103194dde8a5dbd23368968262060a33e40179",
+        "tokens": 47,
+        "trace": "e8320c2148dab970a976972ddd46c5326269fb417ae82930d4ecfab35ef811bb"
+      },
+      "prompt": "592cd1043fb9a6b78e7f7b0cc4790ebe8b7563f5bb150534623872e6efe633c3",
+      "protocol": "screened",
+      "public": {
+        "abi": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "alternates": [],
+        "examples": [
+          "a28541fff4bdf7c65d618594e15a057c691d85ce51873f0ea22b694fd5dd6405",
+          "7d7450bf5bbd5d9733f798baa3a1db617819d46159e996706ba36d394cd2ae8e"
+        ],
+        "history": null,
+        "inverse": null,
+        "menu": {
+          "arity": 1,
+          "base": "512477876bdf76c5a4ad9dae1cef83f9f499c3472e0da6fd2ff0c5855c0b4263",
+          "candidates": [
+            {
+              "answer": "82492dfd17bb3516b860b39bb940659788bd1675c24d102c634bd6dd5568d9b8",
+              "code": "512477876bdf76c5a4ad9dae1cef83f9f499c3472e0da6fd2ff0c5855c0b4263",
+              "offsets": [
+                0
+              ],
+              "run": {
+                "abi": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+                "answer": "82492dfd17bb3516b860b39bb940659788bd1675c24d102c634bd6dd5568d9b8",
+                "code": "512477876bdf76c5a4ad9dae1cef83f9f499c3472e0da6fd2ff0c5855c0b4263",
+                "example": "a28541fff4bdf7c65d618594e15a057c691d85ce51873f0ea22b694fd5dd6405",
+                "exception": "IndexError",
+                "first": 0,
+                "image": "sha256:0e2133d3c24273f0d0de31dc38809feb0d4952e2b75d1530d1ef8a141cde4f1f",
+                "manifest": "5758e7c40169099798a4140de274f5f965b58abccf0991d7761e011d4aed6b5d",
+                "parser": "valid",
+                "passed": 0,
+                "reached": 1,
+                "receipt": "e2ce688b112c66e254475b359c19af0a61a8dd36d1f1cb92fa88e0f9aa2302ab",
+                "request": "b7a25574a2038ba264ee4f41458ad3c143d222b502fb32ef060989030688ea18",
+                "revision": "28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24",
+                "skipped": 1,
+                "status": "program_failure",
+                "suite": "d1822b2f85155396757810775cca02b7b03f3b008b1f9e7eea17cd4ee6b1a04e",
+                "tests": 2,
+                "wire": "cce4ee1fe4fc336f95bd8b13ecc5f9af74f9b7e1cc98ccea45f5b3082628dee1"
+              }
+            },
+            {
+              "answer": "2c67c8f8f8c07cabcd8e385ec884997c82187272775b3f297ebef48a795a640a",
+              "code": "a0ec4f1462c57e84f99c023c927bde6c3f223ffdf8c9a10bdc1cf0bcb9af8bca",
+              "offsets": [
+                -1
+              ],
+              "run": {
+                "abi": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+                "answer": "2c67c8f8f8c07cabcd8e385ec884997c82187272775b3f297ebef48a795a640a",
+                "code": "a0ec4f1462c57e84f99c023c927bde6c3f223ffdf8c9a10bdc1cf0bcb9af8bca",
+                "example": null,
+                "exception": null,
+                "first": null,
+                "image": "sha256:0e2133d3c24273f0d0de31dc38809feb0d4952e2b75d1530d1ef8a141cde4f1f",
+                "manifest": "5758e7c40169099798a4140de274f5f965b58abccf0991d7761e011d4aed6b5d",
+                "parser": "valid",
+                "passed": 2,
+                "reached": 2,
+                "receipt": "efec0f008c5c5ac7a6ab74d9fff187510442e12a05567eb782247a7fce434488",
+                "request": "dd3477d0f74f97d8dc98c32676ca3efd28c68b6c73a5b72e37e6a1753e15aafa",
+                "revision": "28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24",
+                "skipped": 0,
+                "status": "pass",
+                "suite": "d1822b2f85155396757810775cca02b7b03f3b008b1f9e7eea17cd4ee6b1a04e",
+                "tests": 2,
+                "wire": "35327f63e0e462c17af242e5f6cded984885cb7f0a5cb6fe13b0c6feb7590b93"
+              }
+            },
+            {
+              "answer": "1e873657c5dddc1510a3473f805569a861729db524bdef05693ef90b46340409",
+              "code": "1c1619e3a894188bdf242045081284fa23173df1c3694f350198760b6edd8548",
+              "offsets": [
+                1
+              ],
+              "run": {
+                "abi": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+                "answer": "1e873657c5dddc1510a3473f805569a861729db524bdef05693ef90b46340409",
+                "code": "1c1619e3a894188bdf242045081284fa23173df1c3694f350198760b6edd8548",
+                "example": "a28541fff4bdf7c65d618594e15a057c691d85ce51873f0ea22b694fd5dd6405",
+                "exception": "IndexError",
+                "first": 0,
+                "image": "sha256:0e2133d3c24273f0d0de31dc38809feb0d4952e2b75d1530d1ef8a141cde4f1f",
+                "manifest": "5758e7c40169099798a4140de274f5f965b58abccf0991d7761e011d4aed6b5d",
+                "parser": "valid",
+                "passed": 0,
+                "reached": 1,
+                "receipt": "1236f22509fd5ebe8a381c554330d8c5d2386b6d6e951a6b1df804183a95de4b",
+                "request": "68872a7efc63b1e82e1638cab6d2ed1c3142fab89ab122b1268ba62e32a44786",
+                "revision": "28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24",
+                "skipped": 1,
+                "status": "program_failure",
+                "suite": "d1822b2f85155396757810775cca02b7b03f3b008b1f9e7eea17cd4ee6b1a04e",
+                "tests": 2,
+                "wire": "d53440795c8652d53421d81498a1197fe4f5d34f74c487a6beffb26ceed8fdf0"
+              }
+            }
+          ],
+          "line": 3,
+          "location": "930e224b61c57e61928b83dbfa04a2935d7e5d8716e2e48078d4433296caea1f",
+          "origin": "82492dfd17bb3516b860b39bb940659788bd1675c24d102c634bd6dd5568d9b8",
+          "reads": {
+            "generic": {
+              "input": "6344a7feb5b76ceaa11167a812c45c73c56ff998443d8017dcc683a453888303",
+              "labels": [
+                15,
+                16,
+                17
+              ],
+              "logits": [
+                24.0,
+                24.25,
+                22.5
+              ],
+              "receipt": "3dc826bd06fbcd5755635cc2bd569c8e4dfa1de3b72d87c38e718d165f06209a",
+              "request": "89a79345abd32766187cdd410a500abb3009be8570408f72483b13c6b71f1b00",
+              "tokens": 223
+            },
+            "targeted": {
+              "input": "4aef1aacdc5ecedd255fb7c79e31280463dbd16ed198802ed46240999bf5ab6e",
+              "labels": [
+                15,
+                16,
+                17
+              ],
+              "logits": [
+                23.125,
+                24.0,
+                24.125
+              ],
+              "receipt": "6cb0d27e6ea74a0fdc3b904913586f6cd6141f95a2d3d780f3a31caf76a738b7",
+              "request": "0b75b7656f241b0c96ecd6e923b1e67d4d5fd8a15e175b68e996a551fb0a56e6",
+              "tokens": 239
+            }
+          },
+          "statement": "b13eba1414740193fc59096bcf67bfb3cf80490975596fce1250bd02eaf3f2ff"
+        },
+        "middle": {
+          "answer": "82492dfd17bb3516b860b39bb940659788bd1675c24d102c634bd6dd5568d9b8",
+          "code": "512477876bdf76c5a4ad9dae1cef83f9f499c3472e0da6fd2ff0c5855c0b4263",
+          "run": {
+            "abi": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+            "answer": "82492dfd17bb3516b860b39bb940659788bd1675c24d102c634bd6dd5568d9b8",
+            "code": "512477876bdf76c5a4ad9dae1cef83f9f499c3472e0da6fd2ff0c5855c0b4263",
+            "example": "a28541fff4bdf7c65d618594e15a057c691d85ce51873f0ea22b694fd5dd6405",
+            "exception": "IndexError",
+            "first": 0,
+            "image": "sha256:0e2133d3c24273f0d0de31dc38809feb0d4952e2b75d1530d1ef8a141cde4f1f",
+            "manifest": "5758e7c40169099798a4140de274f5f965b58abccf0991d7761e011d4aed6b5d",
+            "parser": "valid",
+            "passed": 0,
+            "reached": 1,
+            "receipt": "e2ce688b112c66e254475b359c19af0a61a8dd36d1f1cb92fa88e0f9aa2302ab",
+            "request": "b7a25574a2038ba264ee4f41458ad3c143d222b502fb32ef060989030688ea18",
+            "revision": "28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24",
+            "skipped": 1,
+            "status": "program_failure",
+            "suite": "d1822b2f85155396757810775cca02b7b03f3b008b1f9e7eea17cd4ee6b1a04e",
+            "tests": 2,
+            "wire": "cce4ee1fe4fc336f95bd8b13ecc5f9af74f9b7e1cc98ccea45f5b3082628dee1"
+          }
+        },
+        "suite": "d1822b2f85155396757810775cca02b7b03f3b008b1f9e7eea17cd4ee6b1a04e"
+      },
+      "version": 1,
+      "window": null
+    },
+    "mode": "literal",
+    "proof": [
+      [
+        "right",
+        "2ee283c16e4b7b4670c9dc2c0474092d993d51a0730fd651a87967488136359a"
+      ]
+    ]
+  }
+}

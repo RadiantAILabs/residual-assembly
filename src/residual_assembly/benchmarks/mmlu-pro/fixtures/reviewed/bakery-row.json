@@ -1,0 +1,30 @@
+{
+  "row": {
+    "version": 1,
+    "width": 3,
+    "native": {
+      "payloads": [
+        "C"
+      ],
+      "declarations": [
+        "C"
+      ],
+      "last_line": "C",
+      "channel": "final",
+      "think_closed": true,
+      "mentions": []
+    },
+    "form": [
+      0,
+      0
+    ],
+    "search": null,
+    "screen": [
+      1,
+      1
+    ],
+    "axis": null,
+    "case": null,
+    "ledger": null
+  }
+}

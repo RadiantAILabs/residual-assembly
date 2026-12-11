@@ -1,0 +1,99 @@
+{
+  "changed_output_bytes": {
+    "inverse_vs_middle": 0,
+    "menu_vs_middle": 1,
+    "middle_vs_native": 23
+  },
+  "compiled_outputs": 60,
+  "intermediate_parity": {
+    "composition": 58,
+    "historical": 58,
+    "inverse": 58,
+    "menu": 58,
+    "middle": 58,
+    "native": 58
+  },
+  "original": {
+    "independent24": {
+      "correct": {
+        "historical": 15,
+        "inverse_addressed": 16,
+        "inverse_generic": 16,
+        "inverse_host": 16,
+        "menu_generic": 16,
+        "menu_host": 16,
+        "menu_targeted": 16,
+        "middle": 16,
+        "ordinary": 13,
+        "parent_control": 15,
+        "union_generic": 16,
+        "union_targeted": 16
+      },
+      "paired_native_policy": [
+        13,
+        0,
+        3,
+        8
+      ]
+    },
+    "later4": {
+      "correct": {
+        "generic": 2,
+        "historical": 2,
+        "host_order": 2,
+        "middle": 2,
+        "ordinary": 1,
+        "parent_control": 2,
+        "targeted": 2
+      },
+      "paired_native_policy": [
+        1,
+        0,
+        1,
+        2
+      ]
+    },
+    "original30": {
+      "correct": {
+        "historical": 14,
+        "inverse_addressed": 14,
+        "inverse_generic": 14,
+        "inverse_host": 14,
+        "menu_generic": 15,
+        "menu_host": 15,
+        "menu_targeted": 15,
+        "middle": 14,
+        "ordinary": 13,
+        "parent_control": 14,
+        "union_generic": 15,
+        "union_targeted": 15
+      },
+      "paired_native_policy": [
+        13,
+        0,
+        2,
+        15
+      ]
+    }
+  },
+  "original_source_materialization": {
+    "digest_matches": 58,
+    "full_utf8_submissions_checked": 58
+  },
+  "output_sha256_parity": {
+    "independent24": 24,
+    "later4": 4,
+    "original30": 30
+  },
+  "owner_adapter": {
+    "new_calls": 0,
+    "signed_genuine_menu_returns_checked": 9
+  },
+  "policy_sha256": "93e5fd6d2de1ad859d45f51df6d8799d597a0a4f92d5cd7c405e23aa5f5ab3b5",
+  "runtime": "Installed shared compiler and executor, no models loaded during replay",
+  "tests": {
+    "cases": 14,
+    "failures": 0
+  },
+  "tqc_sha256": "208bbd4b111391b7a07ee620c93074c83043c982153b76fa330daf8f4b68d476"
+}

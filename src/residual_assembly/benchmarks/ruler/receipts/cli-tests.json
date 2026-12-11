@@ -1,0 +1,32 @@
+{
+  "cases": [
+    {
+      "expected": "  Iris\n",
+      "packet": "tests/qa-refusal.json",
+      "program": "ruler.ra",
+      "utf8_sha256": "869341401535f78be5a4a548ff4bab9b5fee9076f689f2e636ba1bee45667b53"
+    },
+    {
+      "expected": "  Iris\n",
+      "packet": "tests/qa-refusal.json",
+      "program": "programs/native.ra",
+      "utf8_sha256": "869341401535f78be5a4a548ff4bab9b5fee9076f689f2e636ba1bee45667b53"
+    },
+    {
+      "expected": "  Iris\n",
+      "packet": "tests/qa-refusal.json",
+      "program": "programs/qa-reader.ra",
+      "utf8_sha256": "869341401535f78be5a4a548ff4bab9b5fee9076f689f2e636ba1bee45667b53"
+    },
+    {
+      "expected": "  1. pear 2. plum 3. mint\n",
+      "packet": "tests/fwe-closed.json",
+      "program": "programs/fwe-copy.ra",
+      "utf8_sha256": "56770e5e18b8eb845d71361b659ade5a33260cc8c9d413a5327523d82d359fa8"
+    }
+  ],
+  "compiled": 4,
+  "executed": 4,
+  "live_generation_calls": 0,
+  "samples": "explicit synthetic raw generations"
+}

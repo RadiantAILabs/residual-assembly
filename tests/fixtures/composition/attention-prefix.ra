@@ -1,0 +1,16 @@
+target qwen.compose
+generate producer from input.tokens for 2:
+    capture attention block[27].head[1] at decision 1 as focus
+    emit tokens as pieces
+generate reader from pieces + prompt_argmax(focus) for 1:
+    emit tokens as answer
+generate twin_one from input.tokens + answer for 1:
+    emit tokens as twin_a
+generate twin_two from input.tokens + answer for 1:
+    emit tokens as twin_b
+generate left from input.tokens + pieces + answer for 2:
+    capture final_norm at decision 0 as left_state
+    emit tokens as left_tokens
+generate right from input.tokens + answer + pieces for 2:
+    capture final_norm at decision 0 as right_state
+    emit tokens as right_tokens

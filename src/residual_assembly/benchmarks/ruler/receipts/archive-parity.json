@@ -1,0 +1,36 @@
+{
+  "copy_projections_replayed": 5,
+  "copy_receipt_sha256": "a1cf23fd6102d4c156be4274e50088ca1eba1d9c6b5a2ac0b39f38c86261a1b7",
+  "expected_suite_sha256": "9bca438e0e3fb9e427eb80ededc5bb2f47db1d931fe388730a6ee378dc9703cd",
+  "live_model_calls": 0,
+  "ordered_output_and_route_sha256": "8fa01fce59d40301ca5a7785f858c57373779b94b398b066de722402bc62f954",
+  "output_byte_matches": 1300,
+  "output_routes": {
+    "native": 1102,
+    "posttrained_occurrence_copy": 1,
+    "top8": 197
+  },
+  "qa1_refusals_retaining_native": 3,
+  "route_matches": 1300,
+  "skipped": 0,
+  "stage_calls": {
+    "copy": 1,
+    "native": 1300,
+    "top8": 200
+  },
+  "tasks": {
+    "cwe": 100,
+    "fwe": 100,
+    "niah_multikey_1": 100,
+    "niah_multikey_2": 100,
+    "niah_multikey_3": 100,
+    "niah_multiquery": 100,
+    "niah_multivalue": 100,
+    "niah_single_1": 100,
+    "niah_single_2": 100,
+    "niah_single_3": 100,
+    "qa_1": 100,
+    "qa_2": 100,
+    "vt": 100
+  }
+}

@@ -1,0 +1,46 @@
+def build(projection, work):
+    verify()
+    require(sha(GENERAL/'study/PRE-OUTCOME-FREEZE.json')==GENERAL_FREEZE, 'Sibling freeze differs')
+    proj=load(projection)
+    feed=load(S/'inputs/prospective.json')
+    read=work/'views'
+    manifest=load(read/'complete.json')
+    freeze=sha(S/'PRE-OUTCOME-FREEZE.json')
+    require(manifest['feed']==FEED==sha(S/'inputs/prospective.json') and
+            all(manifest[k]==v for k,v in dict(device='cpu',cores=[4,6],python='3.12.16',runtime=VERSIONS,
+            revision=MODEL, model_manifest=MANIFEST,program=hashlib.sha256(program('cpu')).hexdigest(),freeze=freeze).items()),
+            'Readout identity differs')
+    records=proj['records']
+    require(proj['freeze']==GENERAL_FREEZE and [i['id'] for i in feed]==[r['id'] for r in records]
+        and len(manifest['records'])==len(feed)==12 and
+        canon([[r['id'],r['control']] for r in records])==proj['controls_sha256'], 'Projected controls differ')
+    parent=BROAD/'run/parents'
+    pair=BROAD/'run/decisions/pair'
+    native_manifest=load(parent/'native/complete.json')
+    pair_manifest=load(pair/'complete.json')
+    require(proj['native_manifest']==sha(parent/'native/complete.json')==load(parent/'collection.json')['native']
+            ==pair_manifest['parent_manifest_sha256'] and proj['pair_manifest']==sha(pair/'complete.json'),
+            'Shared parent stages differ')
+    geometry=load(S/'geometry.json')
+    results=[]
+    for i,(r,row,member_hash) in enumerate(zip(records,feed,manifest['records'],strict=True)):
+        member=row['id'].split('/')[1]+'.json'
+        require(r['native']==native_manifest['receipts'][member] and r['pair']==pair_manifest['receipts'][member],
+                'Shared row binding differs')
+        p=read/f'{i:02}.json'
+        v=load(p)
+        expected=dict(id=row['id'],index=i,source_sha256=hashlib.sha256(row['prompt'].encode()).hexdigest(),
+                      model_manifest=MANIFEST,freeze=freeze)
+        mark=load(read/f'{i:02}.started.json')
+        require(sha(p)==member_hash and all(v[k]==mark[k]==val for k,val in expected.items()),'Different views')
+        require([{k:v[k] for k in ('order','prompt_sha256','input_tokens','ranges')} for v in v['views']]
+                ==geometry[i], 'Rendered historical read geometry differs')
+        lookup=decide(v['views'],r['control_letter'])
+        answer=r['control'] if lookup is None else 'Answer: '+lookup
+        results.append(dict(index=i,id=r['id'],view_receipt=member_hash,views=len(v['views']),
+            native=r['native'],prior=r['pair'],control_letter=r['control_letter'],proposal=lookup,
+            decision='keep' if lookup is None else 'replace',prior_text_sha256=hashlib.sha256(r['control'].encode()).hexdigest(),
+            rank_text_sha256=hashlib.sha256(answer.encode()).hexdigest()))
+    return dict(freeze=freeze,n=12,native_manifest=proj['native_manifest'],prior_manifest=proj['pair_manifest'],
+         views_manifest=sha(read/'complete.json'),projection=sha(projection),canonical_controls=proj['controls_sha256'],
+         canonical_decisions=canon(results),rows=results)

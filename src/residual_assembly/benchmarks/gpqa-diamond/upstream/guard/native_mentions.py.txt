@@ -1,0 +1,48 @@
+"""Prepare packets only from the public query and Qwen's own returned trace."""
+import gzip
+import json
+from pathlib import Path
+import re
+import sys
+sys.path.insert(0,str(Path.cwd()))
+from vendor.gym.mcqa import _extract_from_answer_payloads
+from options import parse
+
+root = Path("choice-reader/reconciliation")
+root.mkdir(exist_ok=True)
+mention = re.compile(r"(?i:\b(?:the (?:correct|best|final) (?:answer|option|choice)|(?:my|the) answer)\s+(?:is|would be|should be|must be)\s+(?:(?:option|choice)\s+)?)\(?([A-J])\)?(?![A-Za-z])")
+manifest = []
+for suite in ("mmlu_pro", "gpqa_diamond"):
+    public = {r["id"]:r for s in gzip.open(f"incoming/secondary-full/{suite}.jsonl.gz","rt") if (r:=json.loads(s))}
+    for shard in sorted(Path(f"results/secondary-full/raw/{suite}").glob("*.jsonl.gz")):
+        for line in gzip.open(shard,"rt"):
+            r = json.loads(line)
+            parsed = parse(suite,public[r["id"]]["prompt"])
+            if parsed is None:
+                continue
+            q, opts, _ = parsed
+            letters = "ABCDEFGHIJ"[:len(opts)]
+            final = _extract_from_answer_payloads(r["prediction"],set(letters))
+            prior, boundary, _ = r["raw_generation"].partition("</think>")
+            if not final or not boundary:
+                continue
+            occurrences = {}
+            for m in mention.finditer(prior):
+                if m[1] in letters:
+                    occurrences[m[1]] = prior[max(0,m.start()-500):min(len(prior),m.end()+120)].strip()
+            alternatives = sorted(set(occurrences)-{final})
+            if not alternatives:
+                continue
+            notes = {"A":"Original question. "+q}
+            mapping = {}
+            for j,letter in enumerate(sorted({final,*alternatives}),1):
+                address = chr(65+j)
+                excerpt = r["prediction"][-650:] if letter==final else occurrences[letter]
+                notes[address] = f"Proposed option {letter}. {opts[letters.index(letter)]}\nReasoning excerpt: {excerpt}"
+                mapping[address] = letter
+            name = f"{suite}-{r['index']:03}"
+            path = root/(name+".json")
+            path.write_text(json.dumps(dict(id=r["id"],question=q,notes=notes),ensure_ascii=False))
+            manifest.append(dict(id=r["id"],suite=suite,index=r["index"],path=path.name,native=final,source_to_option=mapping))
+(root/"manifest.json").write_text(json.dumps(manifest,indent=2))
+print({suite:sum(r["suite"]==suite for r in manifest) for suite in ("mmlu_pro","gpqa_diamond")})

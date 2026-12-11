@@ -1,0 +1,5 @@
+{
+  "id": "synthetic/time-unit",
+  "benchmark": "gpqa_diamond",
+  "prompt": "Choose one option.\n\nWhich is a unit of time?\nA: meter\nB: second\nC: kelvin\nD: ampere"
+}

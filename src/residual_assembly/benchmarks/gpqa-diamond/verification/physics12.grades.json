@@ -1,0 +1,16 @@
+{
+  "graded_aggregate": {
+    "n": 12,
+    "correct": {
+      "native": 10,
+      "prior": 10,
+      "rank": 10
+    },
+    "exact_output_sha256_matches": 12,
+    "rotated_views": 36,
+    "changed": 0,
+    "decision_vector_sha256": "58f6d7293392d4e70a2977df53b924e3a91b4dbf7b9f689457609de5609ef5da"
+  },
+  "archival_receipt_sha256": "0574226f94186e31ef0a03dac78a55c6cf3d3710847305e16a3813a94ff1ce33",
+  "correctness_vector_sha256": "19926711c4f2e9d7deecb59d6a110d40bee39ed487e1a7b08f0a59919f11b347"
+}

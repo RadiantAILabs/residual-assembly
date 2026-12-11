@@ -1,0 +1,25 @@
+# Verification report
+
+The shared core compiled the shipped source to a portable policy plan. A local installation of the core plus these ports ran its standard CLI against the 58 archived rows and two literal examples from an unrelated working directory. All 60 returned text values matched. The shared runtime loaded the artifact and matched native, historical, middle, addressed inverse, targeted menu and union independently on all 58 rows. A second external-custody check replayed genuine native token traces, rebuilt writer inputs and materialized all **58 complete UTF-8 submissions**. Their SHA-256 values matched the archived output ledger on 58/58. No new inference, submitted-code execution or official grading occurred.
+
+| Cohort | Native | Historical | Matched control | Middle | Targeted | Native and targeted pass | Native only | Targeted only | Neither |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Original 30 | 13 | 14 | 14 | 14 | 15 | 13 | 0 | 2 | 15 |
+| Earlier confirmation 24 | 13 | 15 | 15 | 16 | 16 | 13 | 0 | 3 | 8 |
+| Later four | 1 | 2 | 2 | 2 | 2 | 1 | 0 | 1 | 2 |
+
+The paired correctness cells and totals are the original owners' aggregate counts for the exact output identities. The two earlier cohorts had development and grade exposure. The later four had previously been scored under middle. The separate transfer opened no menu. Its observed middle source `d82dae75b5630b59d54b0d1f012eded397728fa33ed1a352cae8f9b1b0f09e6d` passed the first publisher example and mismatched the second. The policy retained that exact text. The other empty-extraction later case retained its entire raw submission as well.
+
+The archive includes all 1,799 attention masses (769, 730 and 300 by cohort), legal start positions, the tensor identity for each substitution, both measured digit vectors, both inverse logits, two separate alternate-writer origins and the public result of each fixed candidate. Full native and writer text, prompts, token streams, private tests and per-case official verdicts remain outside the distribution. Merkle proofs authenticate the projected evidence and have no role in score arithmetic or routing. The separate expected-output file is used only after a prediction.
+
+The addressed inverse retained middle on the one real proposal. The targeted menu's preferred unverified label, 3, failed. Digit 4 passed every example. The matched generic read and fixed host enumeration returned the same answer on the full 54. Targeted-versus-native counts measure the entire composition. The extra archival menu pass supplies no evidence of a unique Qwen effect. Pinned historical IndexError and syntax-category provenance remain distinct from the final public example checks.
+
+## Reproduction
+
+* Run `python3 verify.py` and `python3 test_policy.py` from the installed benchmark package. The 14 tests cover corrupted proofs, unknown prediction fields, invalid raw bytes, source-to-wire identity, incomplete public passes, signature failure, missing rank/writer sources, direction/score ties, conflict fallback, empty output, wrapper preservation and Unicode edit offsets.
+* Run `python3 verification/compiled_check.py` to independently recompile and exercise both shared CLI commands. The production artifact SHA-256 is `208bbd4b111391b7a07ee620c93074c83043c982153b76fa330daf8f4b68d476`. Its RA source SHA-256 is `93e5fd6d2de1ad859d45f51df6d8799d597a0a4f92d5cd7c405e23aa5f5ab3b5`.
+* The owner adapter was exercised against all nine genuine, signed real menu candidate receipts. Each exact stdin, code, full ordered suite, owner return and status matched. The future preparation test also exercised a separately pinned batch with all optional stages absent. It returned the literal zero-length string.
+* With the external, original custody available, first run `verification/rebuild_windows.py --archive AR --checkpoint CKPT --output WINDOWS`. Then run `verification/rebuild_evidence.py --archive AR --checkpoint CKPT --windows WINDOWS --public-sources PUBLIC --pilot-root PILOT --confirmation-root CONFIRM` with the installed core. AR is the six-overnight archive, PUBLIC the historical code-delivery-audit public sources, PILOT the pilot study benchmarks directory, and CONFIRM the confirmation study/live receipt directory. The first script uses the pinned local tokenizer. The second also requires cryptography. Both compare hashes using inert source bytes. The literal reconstruction prints only an aggregate statement.
+* Original source and stage pins are in `upstream/sources.sha256`. Authoritative owner-report file SHA values are in `verification/original.json`. Real source license and custody constraints are the reason for the redacted receipt projection.
+
+The original CUDA kernels and portable native/rank/writer entry have been inspected. Only capture-free checks ran for those entry points. New-record publisher execution and Qwen inverse/menu orchestration require the respective trusted producers. Reported parity applies to the evaluated receipts.

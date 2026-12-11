@@ -1,0 +1,7 @@
+target qwen.question_operands
+read original question and candidate note text
+scope illustrations and recognize request governors and topic phrases
+ground the request participant against names in the original notes
+partition requested arguments at coordination and sequencing operators
+assign the two roles within those arguments with frozen input embeddings
+emit subject and ordered roles with original coordinates

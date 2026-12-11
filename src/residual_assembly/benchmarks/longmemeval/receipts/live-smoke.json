@@ -1,0 +1,149 @@
+{
+  "checkpoint": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "current_claims": 1,
+  "device": "cpu",
+  "native_forwards": 0,
+  "precision": "BF16",
+  "results": {
+    "ambiguous": {
+      "calls": [
+        "oracle",
+        "prior_evidence",
+        "gated_scalar",
+        "scalar_quote",
+        "scalar_admissible",
+        "native_generation",
+        "native_final",
+        "stripped_empty",
+        "user_turns",
+        "present_measure",
+        "user_read",
+        "sole_witness",
+        "has_citation"
+      ],
+      "citation": null,
+      "claim_logits": null,
+      "field": {
+        "address": "A",
+        "fact": {
+          "address": "A",
+          "name": "fact",
+          "source_text": "My travel bag weighs 7 pounds.",
+          "value": "7 pounds.",
+          "value_span": [
+            21,
+            30
+          ]
+        },
+        "lead": 3.625,
+        "selected": "A",
+        "status": "returned",
+        "value": "7 pounds."
+      },
+      "fixture_sha256": "e166a1a7a15ee68e0893c69ed48238634815391d5fd4e542d0b3a80d40dd8987",
+      "value": ""
+    },
+    "current": {
+      "calls": [
+        "oracle",
+        "prior_evidence",
+        "gated_scalar",
+        "scalar_quote",
+        "scalar_admissible",
+        "native_generation",
+        "native_final",
+        "stripped_empty",
+        "user_turns",
+        "present_measure",
+        "user_read",
+        "sole_witness",
+        "has_citation",
+        "source_span",
+        "current_value_check",
+        "unique_yes",
+        "select"
+      ],
+      "citation": {
+        "bytes": [
+          21,
+          29
+        ],
+        "chars": [
+          21,
+          29
+        ],
+        "read_binding": {
+          "period": true,
+          "phrase_chars": [
+            21,
+            29
+          ]
+        },
+        "role": "user",
+        "session": 1,
+        "source_sha256": "4ffcd74b91581d837295b8f354debec33f557d98d7c4672d5da382a357c2ee02",
+        "turn": 2
+      },
+      "claim_logits": {
+        "No": 21.75,
+        "Unknown": 22.5,
+        "Yes": 23.875
+      },
+      "field": {
+        "address": "A",
+        "fact": {
+          "address": "A",
+          "name": "fact",
+          "source_text": "My travel bag weighs 8 pounds.",
+          "value": "8 pounds.",
+          "value_span": [
+            21,
+            30
+          ]
+        },
+        "lead": null,
+        "selected": "A",
+        "status": "returned",
+        "value": "8 pounds."
+      },
+      "fixture_sha256": "082ac552806dc9d2b1b9d8974f5496c1e625356012a4b41c88c60d36e65fde17",
+      "value": "8 pounds"
+    },
+    "historical": {
+      "calls": [
+        "oracle",
+        "prior_evidence",
+        "gated_scalar",
+        "scalar_quote",
+        "scalar_admissible"
+      ],
+      "citation": null,
+      "claim_logits": null,
+      "field": {
+        "address": "A",
+        "fact": {
+          "address": "A",
+          "name": "fact",
+          "source_text": "Session 2026-10-01. User: My travel bag had a previous weight of 8 pounds.",
+          "value": "8 pounds",
+          "value_span": [
+            65,
+            73
+          ]
+        },
+        "lead": 3.705472946166992,
+        "selected": "A",
+        "status": "returned",
+        "value": "8 pounds"
+      },
+      "fixture_sha256": "3257d46b844bb69f357b16c0deeb1b2960a0dcfee8d222c6aff661aaec369b40",
+      "value": "8 pounds"
+    }
+  },
+  "scalar_programs": 1,
+  "threads": 2,
+  "torch": "2.10.0+cu126",
+  "torch_native_cuda_available": false,
+  "transformers": "5.21.0",
+  "user_read_programs": 2
+}

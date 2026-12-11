@@ -1,0 +1,10 @@
+target qwen.search
+read first = "What does the first selected report say about tonight's final verse?" from unread for 32 tokens
+read second = "What does the other report say about tonight's final verse?" from unread for 32 tokens
+collect reports = first, second
+check joint = input.question against reports
+if joint is supported goto announce
+return reports
+announce:
+write answer = "Quote the complete sentence that gives the entrance cue in the question." from reports
+return answer

@@ -1,0 +1,11 @@
+target qwen.search
+read report = "What does this report say about tonight's final verse?" by "the stage manager's entrance cue for tonight's final verse" for 32 tokens
+collect cited = report
+store cited at D
+recall restored from D
+check verdict = "The stage manager cues tonight's final verse on the second drumbeat." against restored
+if verdict is supported goto announce
+return restored
+announce:
+write answer = "Quote the sentence that gives the entrance cue." from restored
+return answer

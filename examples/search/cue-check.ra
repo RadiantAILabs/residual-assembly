@@ -1,0 +1,17 @@
+target qwen.search
+read cue = "What does the selected report say about tonight's final verse?" by "the conductor's report on tonight's final verse" for 32 tokens
+check verdict = input.question against cue
+retry cue if verdict is insufficient up to 1
+if verdict is supported goto cite
+if verdict is contradicted goto review
+if cue is ok goto explain
+return verdict
+cite:
+return cue
+review:
+collect dissent = cue
+return dissent
+explain:
+collect report = cue
+write reply = "Answer from this report. If it does not give the requested cue, reply exactly 'Cannot confirm.' Do not invent a cue." from report
+return reply

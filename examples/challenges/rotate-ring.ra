@@ -1,0 +1,10 @@
+target qwen.memory
+
+carry = read(slots.last).value
+for slot in slots:
+    old = read(slot).value
+    write(slot, carry)
+    carry = old
+
+for slot in slots:
+    emit read(slot)

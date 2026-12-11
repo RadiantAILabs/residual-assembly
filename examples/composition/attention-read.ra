@@ -1,0 +1,6 @@
+target qwen.compose
+generate first from input.tokens for 2:
+    emit tokens as pieces
+    capture attention block[27].head[1] at decision 1 as focus
+generate next from pieces + prompt_argmax(focus) for 1:
+    emit tokens as answer

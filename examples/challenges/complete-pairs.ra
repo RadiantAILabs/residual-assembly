@@ -1,0 +1,9 @@
+target qwen.counters
+counters items, pairs
+
+pair:
+    take 2 from items else done
+    inc pairs -> pair
+
+done:
+    halt

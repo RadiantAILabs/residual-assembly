@@ -1,0 +1,6 @@
+target qwen.policy
+policy ruler
+input row: json
+let operand = native_request(row)
+let native = sample_completion(operand)
+return native

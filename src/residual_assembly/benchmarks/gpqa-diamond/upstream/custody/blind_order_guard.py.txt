@@ -1,0 +1,43 @@
+if mode in ("prepare", "match"):
+    root = first if mode == "prepare" else second
+    root.mkdir(exist_ok=True)
+    manifest = []
+    for row in rows:
+        p = load(original / "inputs" / row["path"])
+        if mode == "prepare":
+            p["notes"] = {"A": p["question"]}
+        else:
+            receipt = load(first / "current/receipts" / row["path"])
+            assert receipt["id"] == p["id"]
+            if receipt["status"] != "returned" or not receipt["value"].strip():
+                continue
+            p["question"] += "\n\nIndependent prediction from Qwen before seeing the options: " + receipt["value"]
+        data = json.dumps(p, ensure_ascii=False).encode()
+        (root / row["path"]).write_bytes(data)
+        manifest.append(dict(row, packet_sha256=hashlib.sha256(data).hexdigest()))
+    (root / "manifest.json").write_text(json.dumps(manifest, indent=2))
+elif mode == "grade":
+    previous = load(original/"scores.json")
+    prior = {r["id"]: r for r in previous["eligible"]}
+    keys = load(Path("incoming/secondary-full/gpqa_diamond.keys.json"))
+    run = second / "current"
+    attempted = {r["id"] for r in load(run / "inputs/manifest.json")}
+    details = []
+    for row in rows:
+        uid, name = row["id"], row["path"]
+        votes = prior[uid]["votes"]
+        candidate = None
+        if uid in attempted:
+            p = load(run/"inputs"/name)
+            result = load(run/"receipts"/name)
+            assert result["id"] == p["id"] == uid
+            if result["status"] == "returned":
+                field = result["artifacts"]["proposal"]
+                ref, = result["value"]["sources"]
+                addr = ref["address"]
+                assert field["address"] == addr and field["source_text"] == p["notes"][addr]
+                candidate = row["source_to_option"][addr]
+        final = candidate if candidate and votes == [candidate, candidate] else row["native"]
+        gold = keys[uid]["answer"]
+        details.append(dict(id=uid, votes=votes, blind_match=candidate, native_correct=row["native"]==gold,
+                            correct=final==gold, changed=final!=row["native"]))

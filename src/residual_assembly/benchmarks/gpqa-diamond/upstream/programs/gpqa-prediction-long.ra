@@ -1,0 +1,5 @@
+target qwen.search
+read setup = "Copy the observation or boundary condition that determines the scientific prediction." for 192 tokens
+collect original = setup
+write prediction = "Solve the original question before seeing any alternatives. State the predicted observable outcome, including its direction or distinguishing condition, in one concise sentence." from original
+return prediction

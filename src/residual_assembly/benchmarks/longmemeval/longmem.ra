@@ -1,0 +1,25 @@
+target qwen.policy
+policy longmem
+input row: json
+let source = oracle(row)
+let prior = prior_evidence(source)
+let field = gated_scalar(prior)
+let quote = scalar_quote(prior, field)
+let admissible = scalar_admissible(prior, field, quote)
+return quote if admissible
+let decoded = native_generation(row, source)
+let native = native_final(decoded)
+let empty = stripped_empty(native)
+return native unless empty
+let users = user_turns(source)
+let direct = present_measure(source, users)
+return native unless direct
+let read = user_read(source, users)
+let citation = sole_witness(source, users, read)
+let found = has_citation(citation)
+return native unless found
+let span = source_span(users, citation)
+let logits = current_value_check(source, users, read, span)
+let supported = unique_yes(logits)
+let delivered = select(supported, span, native)
+return delivered

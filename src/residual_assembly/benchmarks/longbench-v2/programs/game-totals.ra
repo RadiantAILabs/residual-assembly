@@ -1,0 +1,12 @@
+target qwen.policy
+policy longbench
+input game: json
+let empty = empty_map()
+let applicable = populated(game)
+return empty unless applicable
+let measure = read_measure(game)
+let operands = player_series(game, measure)
+let complete = populated(operands)
+return empty unless complete
+let sums = integer_sums(operands)
+return sums

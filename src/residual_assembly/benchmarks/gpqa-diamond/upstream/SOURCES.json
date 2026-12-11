@@ -1,0 +1,191 @@
+[
+  {
+    "file": "programs/gpqa-comparison.ra",
+    "source": "benchmarks/current-core/tied-20261210/release/choice-reader/gpqa-comparison.ra",
+    "source_sha256": "7aa39f68525f78eaafa188d1f1919a2db4bc93868eea4ae0ab86c0caa9c45548",
+    "file_sha256": "7aa39f68525f78eaafa188d1f1919a2db4bc93868eea4ae0ab86c0caa9c45548",
+    "region": "whole file"
+  },
+  {
+    "file": "programs/gpqa-reversed.ra",
+    "source": "benchmarks/current-core/tied-20261210/release/choice-reader/gpqa-reversed.ra",
+    "source_sha256": "d2465e64eaf8586f6a493c759a8dd120d4cd8475cd6f5da8003e370fdc4852b0",
+    "file_sha256": "d2465e64eaf8586f6a493c759a8dd120d4cd8475cd6f5da8003e370fdc4852b0",
+    "region": "whole file"
+  },
+  {
+    "file": "programs/gpqa-match.ra",
+    "source": "benchmarks/current-core/tied-20261210/release/choice-reader/gpqa-match.ra",
+    "source_sha256": "6de6740e422b687d5d0669d4b0ff9298f08a00d1ad9db7895f35330390b61e11",
+    "file_sha256": "6de6740e422b687d5d0669d4b0ff9298f08a00d1ad9db7895f35330390b61e11",
+    "region": "whole file"
+  },
+  {
+    "file": "programs/gpqa-prediction-long.ra",
+    "source": "benchmarks/current-core/tied-20261210/release/choice-reader/gpqa-prediction-long.ra",
+    "source_sha256": "bd3a3d98edceb4150e5713214870f694e7038485c64d7ec9cbcc0c443ca128db",
+    "file_sha256": "bd3a3d98edceb4150e5713214870f694e7038485c64d7ec9cbcc0c443ca128db",
+    "region": "whole file"
+  },
+  {
+    "file": "rank/policy.py",
+    "source": "gpqa_rank_transfer/study/policy.py",
+    "source_sha256": "5e0050fd26613a67d1353d102436d58c14cc4338d4743030a6bd12eccb13ac69",
+    "file_sha256": "5e0050fd26613a67d1353d102436d58c14cc4338d4743030a6bd12eccb13ac69",
+    "region": "whole file"
+  },
+  {
+    "file": "rank/archived_rival.py",
+    "source": "gpqa_rank_transfer/study/archived_rival.py",
+    "source_sha256": "be87cdb347f31655a79e5e9fa12c047f98d1dd04dd55adfe67697067bb6a55b7",
+    "file_sha256": "be87cdb347f31655a79e5e9fa12c047f98d1dd04dd55adfe67697067bb6a55b7",
+    "region": "whole file"
+  },
+  {
+    "file": "rank/archived_rule.py",
+    "source": "gpqa_rank_transfer/study/archived_rule.py",
+    "source_sha256": "5349c219346966af080624d29254829ed07e60edec86eafbc92624ea813c3453",
+    "file_sha256": "5349c219346966af080624d29254829ed07e60edec86eafbc92624ea813c3453",
+    "region": "whole file"
+  },
+  {
+    "file": "rank/reader.py.txt",
+    "source": "gpqa_rank_transfer/study/reader/reader.py",
+    "source_sha256": "f504600d0494e0825aff76834c81fb62dd710b20d5c5bb9bb10f5475779919fd",
+    "file_sha256": "f504600d0494e0825aff76834c81fb62dd710b20d5c5bb9bb10f5475779919fd",
+    "region": "whole file"
+  },
+  {
+    "file": "rank/addressed_attention.py",
+    "source": "gpqa_rank_transfer/study/reader/addressed_attention.py",
+    "source_sha256": "9727970ce85b3602d8413b5248e12084452871ac907f5648a5ce9216fc1e038c",
+    "file_sha256": "9727970ce85b3602d8413b5248e12084452871ac907f5648a5ce9216fc1e038c",
+    "region": "whole file"
+  },
+  {
+    "file": "rank/run-ruler.py.txt",
+    "source": "gpqa_rank_transfer/study/reader/run-ruler.py",
+    "source_sha256": "9883da0be59e22b6c5b9be95e010a3af105f56ed606f44caffe5d3d6a326e219",
+    "file_sha256": "9883da0be59e22b6c5b9be95e010a3af105f56ed606f44caffe5d3d6a326e219",
+    "region": "whole file"
+  },
+  {
+    "file": "rank/posttrained-files.sha256",
+    "source": "gpqa_rank_transfer/study/reader/release/posttrained-files.sha256",
+    "source_sha256": "a53e2ca5562b40bc8d428b44b3be556d84a3078e7e65d9a51c5bb31e265df8dd",
+    "file_sha256": "a53e2ca5562b40bc8d428b44b3be556d84a3078e7e65d9a51c5bb31e265df8dd",
+    "region": "whole file"
+  },
+  {
+    "file": "guard/condition.py",
+    "source": "benchmarks/choice-reader/condition.py",
+    "source_sha256": "4985e1910196dea457f7c6b757db4ee84be282486c5a79ed87524a9580a67b1a",
+    "file_sha256": "4985e1910196dea457f7c6b757db4ee84be282486c5a79ed87524a9580a67b1a",
+    "region": "whole file"
+  },
+  {
+    "file": "guard/bound_choice.py",
+    "source": "benchmarks/current-core/tied-20261210/release/choice-reader/bound_choice.py",
+    "source_sha256": "19212f9b8c61ab1b40a13a1507713e93d99dc23bbe348c1378c41ed89f56ab6c",
+    "file_sha256": "19212f9b8c61ab1b40a13a1507713e93d99dc23bbe348c1378c41ed89f56ab6c",
+    "region": "whole file"
+  },
+  {
+    "file": "custody/strong_guard.py.txt",
+    "source": "gpqa_broad_transfer/study/reference.py",
+    "source_sha256": "c814a36e0bdb5569d7753385198247f3c76492331b0c540e261a1d9df3233cf7",
+    "file_sha256": "c1f00c41c6b185971f8269700c9959618d341e5cbac81f16d205ef89f02b3b34",
+    "region": "bytes [2381,4638)"
+  },
+  {
+    "file": "custody/blind_order_guard.py.txt",
+    "source": "benchmarks/current-core/tied-20261210/release/choice-reader/gpqa-prediction.py",
+    "source_sha256": "176b465187cd91c6965c532c385a4140fcc9632d5b8cf4a9ab17c02ef4b748cd",
+    "file_sha256": "9f4137d1dfd6c1a36cf8309431dec42ffa4b7d473bcd4473f43877b7029a76f1",
+    "region": "bytes [587,2733)"
+  },
+  {
+    "file": "custody/forward_reverse.py.txt",
+    "source": "benchmarks/current-core/tied-20261210/release/choice-reader/score-gpqa-order.py",
+    "source_sha256": "018b3eaea5422c9e1f89fe25167a10ef766e2ce01cf78bb40f6ae9633c9fe875",
+    "file_sha256": "4f589644418cfc6d12605f5f5822ab6177ea355b7e2d519fd278c004774d1efc",
+    "region": "bytes [1011,1468)"
+  },
+  {
+    "file": "custody/stage.py.txt",
+    "source": "gpqa_rank_transfer/stage.py",
+    "source_sha256": "93559d3a8e4afdfe95cfd18db936583f70f2dedf073c115d36c972b3f79d3f2a",
+    "file_sha256": "b7e467962c629330f42032855678c6f25e0840e7d65137274758913c1be6c195",
+    "region": "bytes [523,676)"
+  },
+  {
+    "file": "custody/transfer.py.txt",
+    "source": "gpqa_rank_transfer/transfer.py",
+    "source_sha256": "f4704e82a0f129a2f4edc1bfb9071c9add1a40ac6e7ef97682e8fb7303429601",
+    "file_sha256": "0917c604ca6656bb15e717f1fcbea141429b553e03633b5039171809bc71e4ac",
+    "region": "bytes [581,3703)"
+  },
+  {
+    "file": "custody/original26.py.txt",
+    "source": "gpqa_rank_transfer/original26.py",
+    "source_sha256": "4c70e46d859800bf78c5621a80f082f67aae4f358e0ea0a80867604c7ba78be4",
+    "file_sha256": "aa83d4eb8cd4699e2ac6c5672bcaf9539d9622d75505cef7f2f550f8f081789f",
+    "region": "bytes [428,7278)"
+  },
+  {
+    "file": "guard/native_mentions.py.txt",
+    "source": "benchmarks/choice-reader/prepare-reconciliation.py",
+    "source_sha256": "ad614aa65b50a0b939c688b0a668f79e5103e8cf5c4c09371f843d8c5192fe6f",
+    "file_sha256": "ad614aa65b50a0b939c688b0a668f79e5103e8cf5c4c09371f843d8c5192fe6f",
+    "region": "whole file"
+  },
+  {
+    "file": "guard/option_notes.py.txt",
+    "source": "benchmarks/choice-reader/prepare-options.py",
+    "source_sha256": "63ca339a56faf4c9fec5bf4d02ad4b1d6317b5aa36a211c24adb458223cc048a",
+    "file_sha256": "63ca339a56faf4c9fec5bf4d02ad4b1d6317b5aa36a211c24adb458223cc048a",
+    "region": "whole file"
+  },
+  {
+    "file": "guard/relation_scores.py.txt",
+    "source": "benchmarks/current-core/451d407fccea849782c1986028b88c32bf1dd8e9a7774f155efeb92cdaf51754/src/residual_assembly/backends/qwen35/search_relation.py",
+    "source_sha256": "40bdc53525ada4071b54ab179449c13ad4ac7d812b8207ad273d5c9567b08ac0",
+    "file_sha256": "40bdc53525ada4071b54ab179449c13ad4ac7d812b8207ad273d5c9567b08ac0",
+    "region": "whole file"
+  },
+  {
+    "file": "../../core/src/residual_assembly/policies/gpqa_markers.py",
+    "source": "benchmarks/vendor/gym/mcqa.py",
+    "source_sha256": "5be635db7ed9c18da5cd7539e11d07c6be82c4cc3c70fe988194120385782238",
+    "file_sha256": "5be635db7ed9c18da5cd7539e11d07c6be82c4cc3c70fe988194120385782238",
+    "region": "whole file"
+  },
+  {
+    "file": "guard/options.py",
+    "source": "benchmarks/choice-reader/options.py",
+    "source_sha256": "21077b2ceca1694d346c4afe243b2af16eb5122d4652840937ce7a8190ea8b49",
+    "file_sha256": "21077b2ceca1694d346c4afe243b2af16eb5122d4652840937ce7a8190ea8b49",
+    "region": "whole file"
+  },
+  {
+    "file": "rank/first_decision.py",
+    "source": "gpqa_rank_transfer/study/reader/reader.py",
+    "source_sha256": "f504600d0494e0825aff76834c81fb62dd710b20d5c5bb9bb10f5475779919fd",
+    "file_sha256": "7d56407c9c564ae05079d5d46e411681dab46518b7b34d7e66358e4494ae348e",
+    "region": "class FirstDecision through EOF"
+  },
+  {
+    "file": "custody/native_sampling.py.txt",
+    "source": "benchmarks/score-panel.py",
+    "source_sha256": "09bb06729ad804691c9f2634f4f478c36f0fcc5d43200bb2813e4a36eb6c98b2",
+    "file_sha256": "2615cac6974f4bf0313dc68fd2fb05726cd016dfcd36a010f756cefc4c224285",
+    "region": "original decorated predict function"
+  },
+  {
+    "file": "guard/search_prompts.py",
+    "source": "benchmarks/current-core/451d407fccea849782c1986028b88c32bf1dd8e9a7774f155efeb92cdaf51754/src/residual_assembly/backends/qwen35/search_prompts.py",
+    "source_sha256": "4087be92fad6229294af84090f7e8762b499d14bae66cb6d017f7cdbf175afcf",
+    "file_sha256": "af3fe73bf1bb63df5cc5515d2f53e7a51c774d12465f7918a6e71cf30d2319c3",
+    "region": "module prefix through scorer_prompts"
+  }
+]

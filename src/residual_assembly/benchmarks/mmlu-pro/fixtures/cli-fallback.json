@@ -1,0 +1,56 @@
+{
+  "row": {
+    "version": 1,
+    "width": 4,
+    "native": {
+      "payloads": [
+        "A"
+      ],
+      "declarations": [
+        "A"
+      ],
+      "last_line": "A",
+      "channel": "final",
+      "think_closed": true,
+      "mentions": []
+    },
+    "form": [
+      0,
+      0
+    ],
+    "search": null,
+    "screen": [
+      2,
+      3
+    ],
+    "axis": {
+      "mode": "explicit",
+      "request": [
+        "GDP"
+      ],
+      "alternatives": [],
+      "kinds": [
+        "scalar"
+      ],
+      "numeric": 4,
+      "supporting": 0
+    },
+    "case": {
+      "stem": "A dealer makes 6 lamps at $4 per lamp and a clerk charges $13 for new work. Calculate GDP.",
+      "options": [
+        "$13",
+        "$37",
+        "$24",
+        "$0"
+      ]
+    },
+    "ledger": {
+      "model_manifest": "a53e2ca5562b40bc8d428b44b3be556d84a3078e7e65d9a51c5bb31e265df8dd",
+      "case_sha256": "3a28b7274f9d74c7489565ed48be32345411e5dbdf4ec6ecbd97fef7ea4b680e",
+      "call_sha256": "edfccb75dd9f94214fc0c2c708f3f388c17bd0e4a17a1de88f0898a7b1ee7116",
+      "output_sha256": "e75f3031fd985c9e2a7fc78a380dc583bcc7286a6bac75379e9ecd4773b42724",
+      "output": "A dealer makes 6 lamps at $4 per lamp | PRODUCT | PLUS | 6*4 |\na clerk charges $13 for new work | SERVICE | PLUS | 13 |",
+      "complete": true
+    }
+  }
+}

@@ -1,0 +1,4 @@
+target qwen.search
+read proposal = "Copy a short phrase from the proposed answer consistent with the independent prediction. Compare the direction, magnitude or explanation, as requested." by "the original option whose full outcome matches the independently generated prediction for this question" for 48 tokens
+collect selected = proposal
+return selected

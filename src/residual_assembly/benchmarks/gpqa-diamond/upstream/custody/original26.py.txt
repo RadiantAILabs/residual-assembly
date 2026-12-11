@@ -1,0 +1,97 @@
+def original():
+    verify()
+    coverage=ROOT.parent/'coverage/study'
+    proof=checked(coverage/'proofs/gpqa26.json','b19fbac52cce363c08227ea785a8d831793d8263eae24dc7b9fe6e3a5dfc8fe7')['rows']
+    inventory=checked(coverage/'inventory/gpqa26.json','108c1f77e4d50d5e226ff66ce28201740a9b21e574bc31165a384c066191716f')['rows']
+    choice=BENCH/'choice-reader'
+    long_file=(choice/'gpqa-match-long/current/scores.json').resolve()
+    long=checked(long_file,'a1f450798361a5cbcc44d73509b17d2235c3f1caa787360cd6e1a56140d8731a')
+    rot={}
+    shards={'0-1':'acacb5203b6ca65286d78b82e33d42bccabbc38434247c1d87be96b6e1690e66',
+            '1-26':'3485c0ee674cc9ac536f1738690c437e239fa8f5abdac9d9401fc83e11c6406c'}
+    for shard,h in shards.items():
+        p=choice/f'receipts/choice-c1357699f3-gpqa-diamond-{shard}.jsonl.gz'
+        require(sha(p)==h,'Rotation shard digest differs')
+        with gzip.open(p) as f:
+            for line in f:
+                r=json.loads(line)
+                require(set(r)=={'vote','reason','views','id','index','suite','model_manifest','source_sha256'}
+                    and r['suite']=='gpqa_diamond' and r['model_manifest']=='a53e2ca5562b40bc8d428b44b3be556d84a3078e7e65d9a51c5bb31e265df8dd'
+                    and r['id'] not in rot,'Different numerical receipt')
+                rot[r['id']]=r
+    require(len(rot)==len(proof)==len(inventory)==26,'Partial original cohort')
+    native, prior, data, blinded=[],[],[],[]
+    for i,(p,inv) in enumerate(zip(proof,inventory,strict=True)):
+        uid=p['id']
+        v=rot[uid]
+        require(i==inv['index']==v['index']==p['index'] and uid==inv['id'] and
+            inv['case_sha256']==p['case_sha256'] and inv['prompt_utf8_sha256']==v['source_sha256'],'Original order differs')
+        ref=p['native_grade']
+        path=BENCH/f'results/secondary-full/grades/gpqa_diamond/{i:04}.json'
+        require(str(path)==ref['path'],'Unexpected numeric grade path')
+        g=checked(path,ref['sha256'])
+        require(set(g)=={'correct','extracted','group','id','index','benchmark','stop','prediction_sha256','hook'}
+            and g['hook'] is None and g['id']==uid and g['index']==i and
+            g['prediction_sha256']==p['native_prediction_digest_from_grade'],'Wrong native grade')
+        n=g['extracted']
+        c=n
+        eligible=[(j,a) for j,a in enumerate(long['eligible']) if a['id']==uid]
+        if eligible:
+            (j,a),=eligible
+            candidate=a['blind_match']
+            if candidate and a['votes']==[candidate]*2:
+                c=candidate
+            require(a['changed']==(c!=n) and a['correct']==p['official_incumbent_grade'],'Strong guard mismatch')
+        source=p['incumbent_choice_source']
+        if c!=n:
+            require(source==dict(path=str(long_file),sha256=sha(long_file),json_path=['eligible',j,'blind_match']),'Wrong override source')
+        else:
+            require(source==dict(**ref,json_path=['extracted']),'Wrong fallback source')
+        require(n in list('ABCD') and c in list('ABCD') and hashlib.sha256(c.encode()).hexdigest()==p['decision_utf8_sha256'],
+                'Different incumbent bytes')
+        panel=ranks(v['views'])
+        # Both calls have exactly two arguments. Scoring information stays outside the policy.
+        proposal=decide(v['views'],c)
+        native_proposal=decide(v['views'],n)
+        blinded.append(dict(index=i,id=uid,native=n,prior=c,rank=proposal or c,native_relative=native_proposal or n,
+                            ranks=[r for r,_ in panel]))
+        native.append(g['correct'])
+        prior.append(p['official_incumbent_grade'])
+        data.append(v)
+    # Identify correctness of *changed* choices from the signed-count identity in the Dec 9 audit.
+    # Every native error with a repeated top had gold second on all three. If this relation were
+    # ambiguous the old sufficient statistics would not grade a new label.
+    audit=load(S/'archive/rival-ranks.json')['gpqa_diamond']
+    err_repeat=[r for r,ok in zip(blinded,native) if not ok and len(r['ranks'])==3
+                and all(x[0]==r['native'] for x in r['ranks'])]
+    require(len(err_repeat)==audit['three_views_repeat_error']==audit['gold_second_in_all_three']
+            and len(native)-sum(native)==audit['native_errors'] and audit['graded']==len(native),'Audit certificate differs')
+    def correct(r, answer, n_ok, p_ok):
+        if answer==r['prior']: return p_ok
+        if answer==r['native']: return n_ok
+        if r in err_repeat and all(x[1]==answer for x in r['ranks']): return True
+        if n_ok or p_ok: return False
+        raise ValueError('No numerical correctness certificate for this answer')
+    rows=[dict(native=n,prior=p,rank=correct(r,r['rank'],n,p),native_relative=correct(r,r['native_relative'],n,p))
+          for r,n,p in zip(blinded,native,prior,strict=True)]
+    def paired(a,b):
+        return dict(repairs=sum(x[a] and not x[b] for x in rows),harms=sum(x[b] and not x[a] for x in rows),
+            both_correct=sum(x[a] and x[b] for x in rows),both_wrong=sum(not x[a] and not x[b] for x in rows),
+            label_changes=sum(x[a]!=x[b] for x in blinded))
+    result=dict(n=len(rows),complete_panels=sum(len(x['views'])==3 for x in data),total_views=sum(len(x['views']) for x in data),
+        repeated_incumbent=sum(bool(r['ranks']) and all(k[0]==r['prior'] for k in r['ranks']) for r in blinded),
+        correct={k:sum(x[k] for x in rows) for k in rows[0]},paired={a+'_vs_'+b:paired(a,b) for a,b in [
+        ('prior','native'),('rank','prior'),('rank','native'),('native_relative','native')]},dated_native_audit=audit,
+        decision_vector_sha256=canon(blinded),correctness_vector_sha256=canon(rows),source_hashes=dict(shards=shards,
+        incumbent=sha(long_file),proof=sha(coverage/'proofs/gpqa26.json'),inventory=sha(coverage/'inventory/gpqa26.json')),
+        native_grade_sha256_in_order=[p['native_grade']['sha256'] for p in proof],
+        score_basis='Archived grade flags for existing outputs. A distinct changed label is certified by all/every counts in the dated native-relative audit.')
+    expected=checked(ROOT.parent/'gpqa_metadata/aggregate.json','ddadd54fa69fc0f6bdb9d8374d4d2d08a311227a56ca7c5be331223c92789121')['task_a']['paired_replays_against_strongest']['repeat_incumbent_then_common_runner_up']
+    require((sum(x['rank'] for x in rows),paired('rank','prior')['repairs'],paired('rank','prior')['harms'])==
+            (expected['historical_replay_correct'],expected['repairs'],expected['harms']),'Published retrospective differs')
+    dest=ROOT/'run/original26.json'
+    if dest.exists(): require(load(dest)==result,'A different original replay exists')
+    else: dump(dest,result)
+    print(json.dumps(dict(correct=result['correct'],paired=result['paired'],sha256=sha(dest))))
+if __name__=='__main__':
+    original()

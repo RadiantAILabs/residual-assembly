@@ -1,0 +1,5 @@
+target qwen.compose
+generate begin_answer from input.tokens for 1:
+    emit tokens as first
+generate finish_answer from input.tokens + first for 63:
+    emit tokens as continuation

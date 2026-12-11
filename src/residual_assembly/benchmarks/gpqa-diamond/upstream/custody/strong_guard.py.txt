@@ -1,0 +1,41 @@
+def strong_guard(row, n, extract, execute, bound, grounded, parse):
+    native_text = n["prediction"]
+    final = extract(native_text, set("ABCD"))
+    trace = {"stage": "native", "native_letter": final}
+    parsed = parse("gpqa_diamond", row["prompt"])
+    thinking, boundary, _ = n["raw_generation"].partition("</think>")
+    if parsed is None or not final or not boundary:
+        return native_text, trace
+    q, opts, _ = parsed
+    rivals = {l for l in MENTION.findall(thinking) if l in "ABCD" and l != final}
+    # With >2 addresses bound_choice cannot accept two refs covering the entire map.
+    if len(rivals) != 1:
+        return native_text, trace
+    mapping = dict(zip("BC", sorted(rivals | {final}), strict=True))
+    notes = {a: f"Proposed option {l}. {opts['ABCD'.index(l)]}" for a, l in mapping.items()}
+    packet = dict(id=row["id"], question=q, notes=notes)
+    votes = []
+    trace.update(stage="guard_deferred", mapping=mapping, votes=votes, orders=[])
+    for name in ("gpqa-comparison", "gpqa-reversed"):
+        receipt = execute(name, packet)
+        trace["orders"].append(receipt)
+        vote = bound("gpqa_diamond", receipt, packet, mapping, reverse=name == "gpqa-reversed")
+        votes.append(vote if grounded(receipt, packet) else None)
+    blind = execute("gpqa-prediction-long", dict(packet, notes={"A": q}))
+    trace["blind"] = blind
+    if blind["status"] != "returned" or not blind["value"].strip():
+        return native_text, trace
+    question = q + "\n\nIndependent prediction from Qwen before seeing the options: " + blind["value"]
+    matched = execute("gpqa-match", dict(packet, question=question))
+    trace["match"] = matched
+    if matched["status"] == "returned":
+        ref, = matched["value"]["sources"]
+        field = matched["artifacts"]["proposal"]
+        address = ref["address"]
+        if field["address"] != address or field["source_text"] != notes[address]:
+            raise ValueError("Archive match address differs")
+        candidate = mapping[address]
+        if votes == [candidate, candidate]:
+            trace.update(stage="guard_operative", candidate=candidate)
+            return (native_text if candidate == final else f"Answer: {candidate}"), trace
+    return native_text, trace

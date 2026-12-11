@@ -1,0 +1,53 @@
+{
+  "address": "C",
+  "address_lead": 3.875,
+  "check_prefill_tokens": 574,
+  "check_sha256": "2f80ad25a795a5cd1f2ce0a262475bec76b8f82d225ca632532ca454765114aa",
+  "citation": {
+    "bytes": [
+      38,
+      45
+    ],
+    "chars": [
+      38,
+      45
+    ],
+    "read_binding": {
+      "period": false,
+      "phrase_chars": [
+        38,
+        45
+      ]
+    },
+    "role": "user",
+    "session": 1,
+    "source_sha256": "a324e38f645226e57c522ba46ced13f47db349bbaffc8c717202cef456e9ac72",
+    "turn": 5
+  },
+  "delivered_utf8": "55-inch",
+  "external_verdict": true,
+  "frozen_wrapper_model_version_verified": false,
+  "management_record_version_corroborated": true,
+  "native_answer_channel": "reasoning_incomplete",
+  "origin": "Pinned memory_empty generation receipt and memory_live_audit counts. This is evaluator documentation.",
+  "packet_sha256": "cd8de1525060640a82315c9b19a56c30657b486d327250546e26b5310976492e",
+  "read_prefill_tokens": 343,
+  "read_prompt_sha256": "de99076f5d55b03fb781751ef8e4d337c68dcb1055643238b0e55d72706793fb",
+  "read_stops": [
+    "budget",
+    "EOS"
+  ],
+  "read_tokens": [
+    1,
+    6
+  ],
+  "read_value_sha256": "53bcca5e053d71c570ea11f0db542e570882047a5050847dca30564de6f20e92",
+  "scores": {
+    "No": 21.875,
+    "Unknown": 22.375,
+    "Yes": 23.5
+  },
+  "source_assistant_turns": 5,
+  "source_role": "user",
+  "source_user_turns": 5
+}

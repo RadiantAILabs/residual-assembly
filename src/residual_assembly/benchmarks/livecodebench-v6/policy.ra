@@ -1,0 +1,24 @@
+target qwen.policy
+policy livecode
+input row: json
+let evidence = authenticate(row)
+let native = native_answer(evidence)
+let stalled = stalled_prefix(evidence)
+let handoff = historical_writer(evidence, stalled, native)
+let permitted = window_contract(evidence, stalled)
+let window = highest_mass(evidence, permitted)
+let stream = matched_writer(evidence, permitted, window, handoff)
+let middle = select(permitted, stream, handoff)
+let source = publisher_source(evidence, middle)
+let inversion = inverse_proposal(evidence, source)
+let direction = inverse_read(evidence, inversion)
+let checked = inverse_public_pass(evidence, source, inversion, middle)
+let inverse = select(direction, checked, middle)
+let base = index_base(evidence, source, handoff)
+let edits = index_options(evidence, base)
+let admitted = public_example_survivors(evidence, edits)
+let order = menu_read(evidence, edits)
+let menu = first_passing_edit(edits, admitted, order, middle)
+let union = conflict_safe_union(middle, inverse, menu)
+let answer = materialize(evidence, union)
+return answer

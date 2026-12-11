@@ -1,0 +1,9 @@
+    pair = []
+    for run in [forward, reverse]:
+        rec = load(run/"receipts"/path)
+        assert packet["id"] == rec["id"] == uid
+        vote = bound_choice(row["suite"], rec, packet, row["source_to_option"], reverse=run == reverse)
+        pair.append(vote if vote and grounded_condition(rec, packet) else None)
+    n = native[uid]
+    assert n["extracted"] == row["native"]
+    final = pair[0] if pair[0] and pair[0] == pair[1] else row["native"]

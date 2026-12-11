@@ -1,0 +1,16 @@
+{
+  "row": {
+    "task": "fwe",
+    "input": "Read the following coded text and track the frequency of each coded word. Find the three most frequently appeared coded words. plum pear mint mint ... pear plum \nQuestion: Do not provide any explanation. Please ignore the dots '....'. What are the three most frequently appeared words in the above coded text?",
+    "answer_prefix": "The three words are:",
+    "seed": 643,
+    "samples": {
+      "native": {
+        "request_sha256": "749d1f6bddd3708c45dabb929ae3cfe237bb6a7d90a65f7c1a004844abe8984a",
+        "raw_generation": "  1. pear 2. plum 3. mint\n<|im_end|>",
+        "stop": "eos",
+        "terminal_id": 248046
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+target qwen.generate
+source = input.tokens.reversed()
+
+for each output token:
+    value = read(source.next())
+    emit greedy using value

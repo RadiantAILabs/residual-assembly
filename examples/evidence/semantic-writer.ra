@@ -1,0 +1,6 @@
+target qwen.evidence
+bind subject
+select status evidence
+handoff selected sentences
+reconcile fields
+emit joint answer

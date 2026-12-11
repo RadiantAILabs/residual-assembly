@@ -1,0 +1,237 @@
+{
+  "format": "ra.policy/1",
+  "target": "qwen.policy",
+  "operands": {
+    "policy": "gpqa",
+    "inputs": {
+      "row": "json"
+    },
+    "steps": [
+      {
+        "let": "evidence",
+        "call": "readings",
+        "args": [
+          "row"
+        ]
+      },
+      {
+        "let": "native",
+        "call": "native_letter",
+        "args": [
+          "evidence"
+        ]
+      },
+      {
+        "let": "pair",
+        "call": "candidate_pair",
+        "args": [
+          "evidence",
+          "native"
+        ]
+      },
+      {
+        "let": "forward",
+        "call": "forward_vote",
+        "args": [
+          "evidence",
+          "pair"
+        ]
+      },
+      {
+        "let": "reverse",
+        "call": "reverse_vote",
+        "args": [
+          "evidence",
+          "pair"
+        ]
+      },
+      {
+        "let": "blind",
+        "call": "blind_prediction",
+        "args": [
+          "evidence"
+        ]
+      },
+      {
+        "let": "match",
+        "call": "match_prediction",
+        "args": [
+          "evidence",
+          "blind",
+          "pair"
+        ]
+      },
+      {
+        "let": "agree",
+        "call": "guard_agreement",
+        "args": [
+          "match",
+          "forward",
+          "reverse"
+        ]
+      },
+      {
+        "let": "incumbent",
+        "call": "select",
+        "args": [
+          "agree",
+          "match",
+          "native"
+        ]
+      },
+      {
+        "let": "prior",
+        "call": "original_output",
+        "args": [
+          "evidence",
+          "native",
+          "incumbent"
+        ]
+      },
+      {
+        "let": "panel",
+        "call": "rank_rotations",
+        "args": [
+          "evidence"
+        ]
+      },
+      {
+        "let": "repeated",
+        "call": "repeats_incumbent",
+        "args": [
+          "panel",
+          "incumbent"
+        ]
+      },
+      {
+        "return": "prior",
+        "unless": "repeated"
+      },
+      {
+        "let": "runner",
+        "call": "common_second",
+        "args": [
+          "panel"
+        ]
+      },
+      {
+        "let": "admitted",
+        "call": "has_letter",
+        "args": [
+          "runner"
+        ]
+      },
+      {
+        "return": "prior",
+        "unless": "admitted"
+      },
+      {
+        "let": "next",
+        "call": "answer_text",
+        "args": [
+          "runner"
+        ]
+      },
+      {
+        "return": "next"
+      }
+    ]
+  },
+  "ports": {
+    "readings": {
+      "inputs": [
+        "json"
+      ],
+      "output": "json"
+    },
+    "native_letter": {
+      "inputs": [
+        "json"
+      ],
+      "output": "text"
+    },
+    "candidate_pair": {
+      "inputs": [
+        "json",
+        "text"
+      ],
+      "output": "json"
+    },
+    "forward_vote": {
+      "inputs": [
+        "json",
+        "json"
+      ],
+      "output": "text"
+    },
+    "reverse_vote": {
+      "inputs": [
+        "json",
+        "json"
+      ],
+      "output": "text"
+    },
+    "blind_prediction": {
+      "inputs": [
+        "json"
+      ],
+      "output": "text"
+    },
+    "match_prediction": {
+      "inputs": [
+        "json",
+        "text",
+        "json"
+      ],
+      "output": "text"
+    },
+    "guard_agreement": {
+      "inputs": [
+        "text",
+        "text",
+        "text"
+      ],
+      "output": "bool"
+    },
+    "original_output": {
+      "inputs": [
+        "json",
+        "text",
+        "text"
+      ],
+      "output": "text"
+    },
+    "rank_rotations": {
+      "inputs": [
+        "json"
+      ],
+      "output": "json"
+    },
+    "repeats_incumbent": {
+      "inputs": [
+        "json",
+        "text"
+      ],
+      "output": "bool"
+    },
+    "common_second": {
+      "inputs": [
+        "json"
+      ],
+      "output": "text"
+    },
+    "has_letter": {
+      "inputs": [
+        "text"
+      ],
+      "output": "bool"
+    },
+    "answer_text": {
+      "inputs": [
+        "text"
+      ],
+      "output": "text"
+    }
+  },
+  "result": "text"
+}

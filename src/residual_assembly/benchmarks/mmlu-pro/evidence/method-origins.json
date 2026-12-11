@@ -1,0 +1,135 @@
+[
+  {
+    "operation": "native CUDA distribution",
+    "root": "benchmark",
+    "path": "score-panel.py",
+    "sha256": "09bb06729ad804691c9f2634f4f478c36f0fcc5d43200bb2813e4a36eb6c98b2",
+    "symbols": "predict"
+  },
+  {
+    "operation": "native rendering and final channel",
+    "root": "benchmark",
+    "path": "profiles.py",
+    "sha256": "8ef6210d1c12f6de1b27fca3a6550fb2c3bbaca1e2d6350766638aac704bf31c",
+    "symbols": "render, final_text"
+  },
+  {
+    "operation": "native model load",
+    "root": "benchmark",
+    "path": "engine.py",
+    "sha256": "30b69f8c5e99558d076f68b661ccfe2ef686c22833242341b368b1e36979fd68",
+    "symbols": "Engine.__init__"
+  },
+  {
+    "operation": "pinned native EOS union",
+    "root": "overnight",
+    "path": "mmlu_repair2/transfer-packet/worker.py",
+    "sha256": "04b149fdfde993bfd92507055d4e4f2cd30227d69c8396176b9ebff365441440",
+    "symbols": "main (original_eos and tokenizer EOS)"
+  },
+  {
+    "operation": "option list and positional veto",
+    "root": "benchmark",
+    "path": "choice-reader/options.py",
+    "sha256": "21077b2ceca1694d346c4afe243b2af16eb5122d4652840937ce7a8190ea8b49",
+    "symbols": "parse (MMLU branch)"
+  },
+  {
+    "operation": "native conflicts and sorted candidate notes",
+    "root": "overnight",
+    "path": "mmlu/study/pair.py",
+    "sha256": "0ccb5ab2e18314e607e379390214d1f5616a9bde5e9a83dbc9ddd370214a69ee",
+    "symbols": "bound_control"
+  },
+  {
+    "operation": "ground and relation query rendering",
+    "root": "benchmark",
+    "path": "current-core/451d407fccea849782c1986028b88c32bf1dd8e9a7774f155efeb92cdaf51754/src/residual_assembly/backends/qwen35/search_prompts.py",
+    "sha256": "4087be92fad6229294af84090f7e8762b499d14bae66cb6d017f7cdbf175afcf",
+    "symbols": "stage_prompt, scorer_prompts, parse_field"
+  },
+  {
+    "operation": "native per-candidate relation logits",
+    "root": "benchmark",
+    "path": "current-core/451d407fccea849782c1986028b88c32bf1dd8e9a7774f155efeb92cdaf51754/src/residual_assembly/backends/qwen35/search_relation.py",
+    "sha256": "40bdc53525ada4071b54ab179449c13ad4ac7d812b8207ad273d5c9567b08ac0",
+    "symbols": "score_relation"
+  },
+  {
+    "operation": "relation-conditioned continuation",
+    "root": "benchmark",
+    "path": "current-core/451d407fccea849782c1986028b88c32bf1dd8e9a7774f155efeb92cdaf51754/src/residual_assembly/backends/qwen35/search_native.py",
+    "sha256": "7182780289a9c32a6cf92fc534f93b208c90560b2afde815c96299a46fb79779",
+    "symbols": "NativeSearch.ground, NativeSearch.read"
+  },
+  {
+    "operation": "collect whole-note citation",
+    "root": "benchmark",
+    "path": "current-core/451d407fccea849782c1986028b88c32bf1dd8e9a7774f155efeb92cdaf51754/src/residual_assembly/backends/qwen35/search_evidence.py",
+    "sha256": "b3c5a0d6f974363e783d1d5bfdc453e0bbf3a8d64077a1c101e5c98cef4618db",
+    "symbols": "_collect"
+  },
+  {
+    "operation": "authentic original bound answer projection",
+    "root": "benchmark",
+    "path": "current-core/tied-20261210/revision2/choice-reader/bound_choice.py",
+    "sha256": "478a693f4fd1d29739310fff0d96f21a681985120e01ff71e6907a68e6043ccd",
+    "symbols": "bound_choice (MMLU branch)"
+  },
+  {
+    "operation": "bound condition equality",
+    "root": "benchmark",
+    "path": "current-core/tied-20261210/revision2/choice-reader/condition.py",
+    "sha256": "4985e1910196dea457f7c6b757db4ee84be282486c5a79ed87524a9580a67b1a",
+    "symbols": "grounded_condition"
+  },
+  {
+    "operation": "historical content review",
+    "root": "overnight",
+    "path": "mmlu_repair2/study/screen.py",
+    "sha256": "4d398674990fadede51911d7d4217a53ed4e335af7958506eca8838f2b5ed34d",
+    "symbols": "positive review roster, original eighteen and nine additional"
+  },
+  {
+    "operation": "public currency guard",
+    "root": "overnight",
+    "path": "mmlu_flow_binding/revisions/relational/relational.py",
+    "sha256": "ec18b86435aa6ea07db3e81b415f3c6638b118cf0bb412d3a53b17ed8323aeba",
+    "symbols": "eligible"
+  },
+  {
+    "operation": "ledger producer",
+    "root": "overnight",
+    "path": "mmlu_literal_axis/study/semantics.py",
+    "sha256": "70040ce50f14f543730b9a6ce0bcf11deca3bf065fdc374fbb36680ae661c45c",
+    "symbols": "CLASSIFY, DOMESTIC, fields, ask_ledger"
+  },
+  {
+    "operation": "replay stage binding",
+    "root": "overnight",
+    "path": "mmlu_zero/study/execution.py",
+    "sha256": "1e5e67df88ba81d1838bf721841fe66761c307b8938683801cd886019a95531e",
+    "symbols": "stage_dir, verify_row"
+  },
+  {
+    "operation": "control join",
+    "root": "overnight",
+    "path": "mmlu_accounting/study/panel.py",
+    "sha256": "3ea571542668952e72e68adb23a4c09d13e306cd4b2948a9f344937c3bf9f18e",
+    "symbols": "build, decision"
+  },
+  {
+    "operation": "confirmed or protected incumbent",
+    "root": "overnight",
+    "path": "mmlu_literal_axis/study/treatment.py",
+    "sha256": "ddd97f8bb7ac3fd4d3fa862929bfb22914a5d3020c41794e3ad0c86e6ea0ac6f",
+    "symbols": "compose"
+  },
+  {
+    "operation": "registered two-vote ablation inputs",
+    "root": "overnight",
+    "path": "mmlu_zero/study/operator_zero.py",
+    "sha256": "99500ada3dfae60a4ebefcb5fc7505389e1b7937b1a267fa7a8dd8250c42b303",
+    "symbols": "addressed, assess"
+  }
+]

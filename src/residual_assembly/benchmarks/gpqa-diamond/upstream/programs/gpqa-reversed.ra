@@ -1,0 +1,8 @@
+target qwen.search
+ground condition = "Copy the short observation or experimental assumption in the question that distinguishes the proposed predictions."
+ground requested = "Which outcome or explanation does the question ask you to determine?"
+read first = "What prediction does this proposed option make? Copy a short phrase." using condition, requested by "the option whose scientific prediction for {requested} is consistent with {condition}" for 48 tokens
+read rival = "What different prediction does the other candidate make? Copy a short phrase." using condition, requested, first from unread for 48 tokens
+collect candidates = rival, first
+write answer = "These are candidate answers. Work out which one explains the observation under the assumptions in the original question. Return only its original option letter." from candidates
+return answer

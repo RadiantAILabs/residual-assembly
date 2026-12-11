@@ -1,0 +1,13 @@
+{
+  "graded_aggregate": {
+    "n": 3,
+    "correct": {
+      "native": 3,
+      "prior": 3
+    },
+    "exact_output_sha256_matches": 3
+  },
+  "archival_receipt_sha256": "6a6dbb20a56d3fa138222a48647b4b3af1aa023e889d83f22abe159e16419233",
+  "correctness_vector_sha256": "acea73276986e5accc7efd58c88b1b89e07646292a744b8911210d6b46d69d4e",
+  "output_vector_sha256": "7132bc5ee697a665288d8b7529f2206b95c300d7b23df6be62582361c072307e"
+}

@@ -1,0 +1,4 @@
+target qwen.search
+read measure = "Which per-round measure must be added for each player to answer the question? Copy the short measure name." by "the quantity requested across rounds: number of wins, earned payout, or tokens contributed" for 40 tokens
+collect selected = measure
+return selected

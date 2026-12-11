@@ -1,0 +1,361 @@
+[
+  {
+    "public_sha256": "1ce0e81707a1d6a71f43149ebd8b10fad3d53a6991b759bd96dd2020246199f9",
+    "original_ledger_stage": "81e1ee9705d511d98ffeb46d1aed645219969253939e4b4721ea27ddfddd9d88",
+    "mode": "implicit",
+    "axis": "GDP",
+    "options": [
+      {
+        "index": 0,
+        "kind": "symbolic amount",
+        "axes": [
+          "GDP"
+        ],
+        "value": null,
+        "unit": null
+      },
+      {
+        "index": 1,
+        "kind": "signed amount",
+        "axes": [
+          "GDP"
+        ],
+        "value": "599/20",
+        "unit": "dollar"
+      },
+      {
+        "index": 2,
+        "kind": "symbolic amount",
+        "axes": [
+          "GDP"
+        ],
+        "value": null,
+        "unit": null
+      },
+      {
+        "index": 3,
+        "kind": "zero effect",
+        "axes": [
+          "GDP"
+        ],
+        "value": "0",
+        "unit": ""
+      },
+      {
+        "index": 4,
+        "kind": "component claim",
+        "axes": [
+          "GDP"
+        ],
+        "value": null,
+        "unit": null
+      },
+      {
+        "index": 5,
+        "kind": "symbolic amount",
+        "axes": [
+          "GDP"
+        ],
+        "value": null,
+        "unit": null
+      },
+      {
+        "index": 6,
+        "kind": "symbolic amount",
+        "axes": [
+          "GDP"
+        ],
+        "value": null,
+        "unit": null
+      },
+      {
+        "index": 7,
+        "kind": "component claim",
+        "axes": [
+          "GDP"
+        ],
+        "value": null,
+        "unit": null
+      },
+      {
+        "index": 8,
+        "kind": "conditional or uncertain",
+        "axes": [
+          "GDP"
+        ],
+        "value": null,
+        "unit": null
+      },
+      {
+        "index": 9,
+        "kind": "signed amount",
+        "axes": [
+          "GDP"
+        ],
+        "value": "-599/20",
+        "unit": "dollar"
+      }
+    ],
+    "events": [
+      {
+        "type": "existing_asset",
+        "span": [
+          0,
+          54
+        ],
+        "actor_span": [
+          0,
+          3
+        ],
+        "other_span": null,
+        "anchors": [
+          [
+            "verb",
+            [
+              4,
+              7
+            ]
+          ],
+          [
+            "object",
+            [
+              12,
+              18
+            ]
+          ]
+        ],
+        "quote_span": [
+          0,
+          53
+        ],
+        "qwen_class": "TRANSFER",
+        "qwen_direction": "ZERO",
+        "raw_term": "100*599/20",
+        "weight": 0,
+        "source_units": {
+          "n0": "count"
+        },
+        "contribution": "0"
+      },
+      {
+        "type": "domestic_service",
+        "span": [
+          57,
+          88
+        ],
+        "actor_span": [
+          58,
+          69
+        ],
+        "other_span": [
+          78,
+          81
+        ],
+        "anchors": [
+          [
+            "verb",
+            [
+              70,
+              77
+            ]
+          ]
+        ],
+        "quote_span": [
+          58,
+          88
+        ],
+        "qwen_class": "SERVICE",
+        "qwen_direction": "PLUS",
+        "raw_term": "29.95",
+        "weight": 1,
+        "source_units": {
+          "n1": "dollar"
+        },
+        "contribution": "599/20"
+      }
+    ],
+    "proofs": [
+      {
+        "slot": 0,
+        "rule": "affine asset-cost expression",
+        "asset_span": [
+          0,
+          54
+        ],
+        "price": null,
+        "coefficient": 1,
+        "constant": "599/20",
+        "asserted": null,
+        "entailed": false
+      },
+      {
+        "slot": 1,
+        "rule": "signed dollar GDP change",
+        "asserted": "599/20",
+        "entailed": true
+      },
+      {
+        "slot": 2,
+        "rule": "affine asset-cost expression",
+        "asset_span": [
+          0,
+          54
+        ],
+        "price": null,
+        "coefficient": 1,
+        "constant": "-599/20",
+        "asserted": null,
+        "entailed": false
+      },
+      {
+        "slot": 3,
+        "rule": "zero GDP change",
+        "asserted": "0",
+        "entailed": false
+      },
+      {
+        "slot": 4,
+        "rule": "household financial transfer and consumption have zero investment change",
+        "investment": "0",
+        "total": "599/20",
+        "entailed": false
+      },
+      {
+        "slot": 5,
+        "rule": "affine asset-cost expression",
+        "asset_span": [
+          0,
+          54
+        ],
+        "price": null,
+        "coefficient": 1,
+        "constant": "0",
+        "asserted": null,
+        "entailed": false
+      },
+      {
+        "slot": 6,
+        "rule": "affine asset-cost expression",
+        "asset_span": [
+          0,
+          54
+        ],
+        "price": null,
+        "coefficient": -1,
+        "constant": "-599/20",
+        "asserted": null,
+        "entailed": false
+      },
+      {
+        "slot": 7,
+        "rule": "household financial transfer and consumption have zero investment change",
+        "investment": "0",
+        "total": "599/20",
+        "entailed": false
+      },
+      {
+        "slot": 8,
+        "rule": "independently priced production is invariant to excluded asset value",
+        "asset_span": [
+          0,
+          54
+        ],
+        "asset_coefficient": 0,
+        "total": "599/20",
+        "entailed": false
+      },
+      {
+        "slot": 9,
+        "rule": "signed dollar GDP change",
+        "asserted": "-599/20",
+        "entailed": false
+      }
+    ],
+    "rational": "599/20",
+    "proved_slot": 1,
+    "reason": "witnessed GDP amount and complete option"
+  },
+  {
+    "public_sha256": "e0c7e24aff78d606a20a964cda604ffad72ec3257dae0aada9953e55ca0452fb",
+    "original_ledger_stage": "da63d6e80529208cbe3112e50f314717cc8346238fe5c6e896f4b19f03dabdf6",
+    "mode": "explicit",
+    "axis": "GDP",
+    "options": [
+      {
+        "index": 0,
+        "kind": "scalar",
+        "axes": [],
+        "value": "120",
+        "unit": "dollar"
+      },
+      {
+        "index": 1,
+        "kind": "scalar",
+        "axes": [],
+        "value": "90",
+        "unit": "dollar"
+      },
+      {
+        "index": 2,
+        "kind": "scalar",
+        "axes": [],
+        "value": "150",
+        "unit": "dollar"
+      },
+      {
+        "index": 3,
+        "kind": "scalar",
+        "axes": [],
+        "value": "85",
+        "unit": "dollar"
+      },
+      {
+        "index": 4,
+        "kind": "scalar",
+        "axes": [],
+        "value": "100",
+        "unit": "dollar"
+      },
+      {
+        "index": 5,
+        "kind": "scalar",
+        "axes": [],
+        "value": "35",
+        "unit": "dollar"
+      },
+      {
+        "index": 6,
+        "kind": "scalar",
+        "axes": [],
+        "value": "70",
+        "unit": "dollar"
+      },
+      {
+        "index": 7,
+        "kind": "scalar",
+        "axes": [],
+        "value": "1200",
+        "unit": "dollar"
+      },
+      {
+        "index": 8,
+        "kind": "scalar",
+        "axes": [],
+        "value": "50",
+        "unit": "dollar"
+      },
+      {
+        "index": 9,
+        "kind": "scalar",
+        "axes": [],
+        "value": "60",
+        "unit": "dollar"
+      }
+    ],
+    "events": [],
+    "proofs": [],
+    "rational": null,
+    "proved_slot": null,
+    "reason": "unqualified actor/action or unsupported source clause"
+  }
+]

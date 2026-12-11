@@ -1,0 +1,8 @@
+{
+  "row": {
+    "task": "qa_2",
+    "input": "Garden notes.\n\nDocument 1:\nBluebell\nThe watering can is beside the bluebell.\n\nDocument 2:\nOrchid\nThe orchid sits by the window.\n\nAnswer the question based on the given documents.\nQuestion: Where is the orchid?",
+    "answer_prefix": "The answer is:",
+    "seed": 506
+  }
+}

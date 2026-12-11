@@ -1,0 +1,17 @@
+# An alignment lane contains -200 for equality, 0 for mismatch.
+# State is the negative run length beginning at this column.
+TARDIS 0.5
+INPUT SIGNED_GRID
+SCAN FROM BOTTOM_RIGHT EXIT 0
+CELL
+RIGHT
+CONST 0
+MIN
+CONST 1
+SUB
+MAX
+STORE
+END
+READ TOP_LEFT
+WRITE DECIMAL
+RETURN LF

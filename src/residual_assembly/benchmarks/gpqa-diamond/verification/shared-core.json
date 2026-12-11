@@ -1,0 +1,12 @@
+{
+  "package": "residual-assembly 0.1.0a2",
+  "installed_module_sha256": {
+    "compiler/core.py": "918bc7cbb87da5b1da36c966597345d21ab5e2e787e074c90e30f839b1f391ad",
+    "compiler/policy_plan.py": "4c9523d1e59dc47a6de6b029a30eca5a5f087cf22cd9e82a75d7b1e094346d64",
+    "runtime/policy.py": "2440165767c658bfd841059ccbb58d6d139b21f831e590da291a698183b1a0fd",
+    "runtime/qexec.py": "40cb4ee43392488b225a6ad366e3284096cba82be488532ba0a571ba66fe9120",
+    "policies/gpqa.py": "555c29657de418fb00e80e23ab2f0037f7cdd73045c47bf3ca217585bf4ebd56",
+    "policies/gpqa_decision.py": "125edd327655eaecffc5febb3eca6bbfc88253308597710f6873c692918f7799",
+    "policies/gpqa_markers.py": "5be635db7ed9c18da5cd7539e11d07c6be82c4cc3c70fe988194120385782238"
+  }
+}

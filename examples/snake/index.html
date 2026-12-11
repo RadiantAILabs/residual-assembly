@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen Snake</title>
+<style>
+:root { color-scheme: light; --paper: #f7f6f1; --ink: #262621; --muted: #64645b; --rule: #bebeb2; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; }
+main { width: min(100% - 40px, 840px); margin: clamp(28px, 12vh, 110px) auto; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: clamp(20px, 5vw, 64px); }
+#board { --cell: 24px; display: grid; width: max-content; border: 1px solid var(--ink);
+  grid-template-columns: repeat(var(--cols, 1), var(--cell)); grid-auto-rows: var(--cell); }
+#board > span { display: grid; place-items: center; }
+#board i { display: block; }
+.empty i { width: 2px; height: 2px; border-radius: 50%; background: var(--rule); }
+.head { background: var(--ink); }
+.segment { background: repeating-conic-gradient(var(--muted) 0 25%, transparent 0 50%) 0 0 / 4px 4px; }
+.food i { width: 36%; aspect-ratio: 1; background: var(--ink); transform: rotate(45deg); }
+dl, dd, pre { margin: 0; }
+dl { border-top: 1px solid var(--ink); }
+.field { border-bottom: 1px solid var(--rule); padding: 12px 0 19px; }
+dt { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+dd pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14em; overflow: auto; }
+button { font: inherit; background: transparent; color: inherit; cursor: pointer; border: 1px solid var(--rule); padding: 3px 9px; }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#keys { display: flex; gap: 4px; }
+#keys button { height: 42px; width: 42px; font-size: 19px; }
+#keys .pressed { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+button:disabled { cursor: default; }
+#restart { margin-top: 12px; }
+#error:empty { display: none; }
+@media (max-width: 650px) {
+  main { grid-template-columns: minmax(0, 1fr); width: min(100% - 32px, 440px); margin: 24px auto; gap: 20px; }
+  #board { justify-self: center; --cell: min(20px, calc((100vw - 36px) / 15)); }
+}
+</style>
+</head>
+<body>
+<main aria-label="Qwen Snake">
+  <div id="board" role="img" aria-label="Loading Snake board"></div>
+  <section aria-label="Turn inspector">
+    <dl>
+      <div class="field"><dt>Qwen input · registers</dt><dd><pre id="input">…</pre></dd></div>
+      <div class="field"><dt>Qwen output · decoded state</dt><dd><pre id="output">—</pre></dd></div>
+      <div class="field"><dt>Button pressed</dt><dd id="keys">
+        <button type="button" data-key="L" aria-label="Left" aria-pressed="false">←</button>
+        <button type="button" data-key="U" aria-label="Up" aria-pressed="false">↑</button>
+        <button type="button" data-key="D" aria-label="Down" aria-pressed="false">↓</button>
+        <button type="button" data-key="R" aria-label="Right" aria-pressed="false">→</button>
+      </dd></div>
+    </dl>
+    <span id="error" role="alert"></span>
+    <button id="restart" type="button" hidden>Play again ↵</button>
+  </section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const buttons = [...document.querySelectorAll('[data-key]')];
+const directions = {ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'U', ArrowDown: 'D'};
+let session, cols, rows, state;
+let phase = 'loading', queuedKey = null;
+
+function draw() {
+  const board = el('board');
+  const cells = new Set(state.body);
+  const head = state.body[state.body.length - 1];
+  const fragment = document.createDocumentFragment();
+  board.style.setProperty('--cols', cols);
+  for (let y = 1; y <= rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const address = String.fromCharCode(97 + x) + y;
+      const cell = document.createElement('span');
+      if (address === head) cell.className = 'head';
+      else if (cells.has(address)) cell.className = 'segment';
+      else {
+        cell.className = address === state.food ? 'food' : 'empty';
+        cell.append(document.createElement('i'));
+      }
+      fragment.append(cell);
+    }
+  }
+  board.replaceChildren(fragment);
+  board.setAttribute('aria-label', cols + ' by ' + rows + '. Snake: ' + state.body.join(', ') + '. Food: ' + state.food);
+}
+
+function highlight(key) {
+  for (const button of buttons) {
+    const pressed = button.dataset.key === key;
+    button.classList.toggle('pressed', pressed);
+    button.setAttribute('aria-pressed', String(pressed));
+  }
+}
+
+function steer(key) {
+  if (phase !== 'playing') return;
+  queuedKey = key;
+  highlight(key);
+}
+
+async function post(path, data) {
+  const response = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                      body: JSON.stringify(data)});
+  const result = await response.json();
+  if (!response.ok) throw Error(result.error || response.statusText);
+  return result;
+}
+
+function finish(error = '') {
+  phase = 'ended';
+  for (const button of buttons) button.disabled = true;
+  el('restart').hidden = false;
+  el('error').textContent = error;
+}
+
+function registers(boardState) {
+  return boardState.body.join(' ') + '\n' + boardState.heading + '\n' + boardState.food;
+}
+
+async function start() {
+  phase = 'loading';
+  queuedKey = null;
+  highlight(null);
+  for (const button of buttons) button.disabled = true;
+  el('restart').hidden = true;
+  el('error').textContent = '';
+  el('output').textContent = '—';
+  try {
+    const game = await post('/new', {layout: 'full'});
+    session = game.id;
+    const [size, body, heading, food] = game.board.trim().split('\n');
+    [cols, rows] = size.split(' ').map(Number);
+    state = {body: body.split(' '), heading, food};
+    el('input').textContent = game.board.trimEnd();
+    draw();
+    phase = 'playing';
+    for (const button of buttons) button.disabled = false;
+    setTimeout(turn, 1000);
+  } catch (error) { finish(error.message); }
+}
+
+async function turn() {
+  const started = performance.now();
+  const key = queuedKey ?? state.heading;
+  queuedKey = null;
+  try {
+    const result = await post('/turn', {id: session, key});
+    // Update input and output together so both panels describe the same turn.
+    el('input').textContent = cols + ' ' + rows + '\n' + registers(state) + '\nkey ' + key;
+    el('output').textContent = result.state ? result.state.event + '\n' + registers(result.state) : result.text;
+    if (result.state) { state = result.state; draw(); }
+    if (result.closed) { finish(); return; }
+    setTimeout(turn, Math.max(0, 1000 - (performance.now() - started)));
+  } catch (error) { finish(error.message); }
+}
+
+for (const button of buttons) button.onclick = () => steer(button.dataset.key);
+el('restart').onclick = start;
+window.addEventListener('keydown', event => {
+  if (directions[event.key]) {
+    event.preventDefault();
+    if (!event.repeat) steer(directions[event.key]);
+  } else if (event.key === 'Enter' && phase === 'ended' && !event.repeat) {
+    event.preventDefault();
+    start();
+  }
+});
+start();
+</script>
+</body>
+</html>

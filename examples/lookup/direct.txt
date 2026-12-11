@@ -1,0 +1,4 @@
+Ignore integers. In the following list, what word comes immediately before the second occurrence of bugle? Give only that word.
+
+anthem motif opera 88 bugle 14 jazz opera harp 43 hymn 76 bugle
+Answer:

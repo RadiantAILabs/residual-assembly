@@ -1,0 +1,69 @@
+{
+  "engine": "shared compiled core",
+  "artifact_sha256": "b65c89168f3f61a66d54578c2aee3070519a88c9c1ef6815ba4ceba6f86b9187",
+  "cohorts": {
+    "development26": {
+      "n": 26,
+      "correct": {
+        "native": 17,
+        "prior": 18,
+        "rank": 19,
+        "native_relative": 18
+      },
+      "paired": {
+        "prior_vs_native": {
+          "repairs": 1,
+          "harms": 0,
+          "both_correct": 17,
+          "both_wrong": 8,
+          "label_changes": 1
+        },
+        "rank_vs_prior": {
+          "repairs": 1,
+          "harms": 0,
+          "both_correct": 18,
+          "both_wrong": 7,
+          "label_changes": 1
+        },
+        "rank_vs_native": {
+          "repairs": 2,
+          "harms": 0,
+          "both_correct": 17,
+          "both_wrong": 7,
+          "label_changes": 2
+        },
+        "native_relative_vs_native": {
+          "repairs": 1,
+          "harms": 0,
+          "both_correct": 17,
+          "both_wrong": 8,
+          "label_changes": 1
+        }
+      },
+      "rotated_views": 75,
+      "repeated_incumbent": 4,
+      "decision_vector_sha256": "729cca1af5210eb7941697b5d6c25f5258d1b91f6ec7c365c0f6b1cc376af9e6",
+      "correctness_vector_sha256": "14fb87827b5f5bc5a3faad63c4ec114f97d3b729fe0f358c48e1ec377488956d"
+    },
+    "physics12": {
+      "n": 12,
+      "correct": {
+        "native": 10,
+        "prior": 10,
+        "rank": 10
+      },
+      "exact_output_sha256_matches": 12,
+      "rotated_views": 36,
+      "changed": 0,
+      "decision_vector_sha256": "58f6d7293392d4e70a2977df53b924e3a91b4dbf7b9f689457609de5609ef5da"
+    },
+    "physics3": {
+      "n": 3,
+      "correct": {
+        "native": 3,
+        "prior": 3
+      },
+      "exact_output_sha256_matches": 3
+    }
+  }
+}

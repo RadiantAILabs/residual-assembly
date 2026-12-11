@@ -1,0 +1,37 @@
+[
+  {
+    "name": "resale",
+    "value": "13",
+    "slot": 0
+  },
+  {
+    "name": "production",
+    "value": null,
+    "slot": null
+  },
+  {
+    "name": "refund",
+    "value": null,
+    "slot": null
+  },
+  {
+    "name": "unknown",
+    "value": null,
+    "slot": null
+  },
+  {
+    "name": "zero_service",
+    "value": null,
+    "slot": null
+  },
+  {
+    "name": "good_gdp",
+    "value": "56",
+    "slot": 1
+  },
+  {
+    "name": "historical_disagreement",
+    "value": "18",
+    "slot": 2
+  }
+]

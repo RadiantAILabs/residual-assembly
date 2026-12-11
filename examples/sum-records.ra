@@ -1,0 +1,2 @@
+target qwen.records
+emit input.integers.sum as decimal

@@ -1,0 +1,34 @@
+{
+  "id": "economics/b31c3c65fc855b8957ac",
+  "benchmark": "mmlu_pro",
+  "arm": "ordinary",
+  "model_manifest": "a53e2ca5562b40bc8d428b44b3be556d84a3078e7e65d9a51c5bb31e265df8dd",
+  "case_sha256": "04b2fd638a186e128007f13e01fd368d4b4fda32a0dbeba183affbed9ba31700",
+  "hook": null,
+  "reasoning_enabled": true,
+  "assistant_prefix": false,
+  "history_condition": null,
+  "token_ids": [
+    248069,
+    198,
+    15666,
+    25,
+    351,
+    248046
+  ],
+  "stop": "eos",
+  "raw_generation": "</think>\nAnswer: C<|im_end|>",
+  "answer_channel": "final",
+  "prediction": "Answer: C",
+  "input_tokens": 100,
+  "input_ids_sha256": "ebf6c2134781cd064dec7f311017e0a474f4aeb548da7ff9a2fa092437ac7969",
+  "prompt_sha256": "bb16fabd04ea034510efef41f798af8bfe592b8cf9d94f528a0faae80dbfa512",
+  "settings": {
+    "seed": 17,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "presence_penalty": 1.5,
+    "max_new_tokens": 32768
+  }
+}

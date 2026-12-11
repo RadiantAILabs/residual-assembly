@@ -1,0 +1,24 @@
+{
+  "challenged_tape_fallback_sha256": "b293f462389c69c4ac157bb5a3647f26b27bf32b181d5ea63e7980c154f96f65",
+  "challenged_tied_projection_tests": 1,
+  "endpoint": {
+    "ids": [
+      27415,
+      198
+    ],
+    "input_sha256": "78d06f1d32e0ff270bcc8f39140cedc4e8f006ea4824fd35f9908908772bd095",
+    "ordinal": 2,
+    "passed": true,
+    "projections": [
+      "5169db5ce79991131fe98f7c0f697c5098fe4176480ab23b0f232e6d850c42c0",
+      "0ad6646ee9d957833d2b67d80e0fc541ad3a6cdd713541b06240acb844dfab6e"
+    ],
+    "stop": "LF",
+    "text": " mint\n"
+  },
+  "live_decoder_head_decisions": 2,
+  "live_generation_calls": 0,
+  "live_synthetic_copy_runs": 1,
+  "raw_native_source": "explicit synthetic input",
+  "utf8_result_sha256": "765ba6624361c9b4c680fa3e2d00bc90aaa3fa4fc1d5efb13fd0eb9d95276811"
+}

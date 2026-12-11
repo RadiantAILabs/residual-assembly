@@ -1,0 +1,5 @@
+target qwen.question_operands
+read doc_id document question candidates from the original request
+bind subject and original name witnesses with subject.question_operands
+bind requested roles and original field witnesses with order.route
+emit both selections and render the canonical source question when both are bound

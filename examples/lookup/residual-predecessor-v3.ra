@@ -1,0 +1,11 @@
+target qwen.residual_lookup
+request = bind named word and ordinal from question
+read identity scores from canonical worked request
+select requested occurrence using ordered identity
+select preceding word start with relative readout
+for each learned word piece at the selected start:
+    read contextual residual after block 0 from original request
+    mix normalized read into final answer state at gain 0.5
+    emit greedy from full vocabulary
+on source exhausted: release
+stop at lf or eos limit 16

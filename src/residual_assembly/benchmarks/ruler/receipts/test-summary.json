@@ -1,0 +1,168 @@
+{
+  "archive": {
+    "copy_projections_replayed": 5,
+    "copy_receipt_sha256": "a1cf23fd6102d4c156be4274e50088ca1eba1d9c6b5a2ac0b39f38c86261a1b7",
+    "expected_suite_sha256": "9bca438e0e3fb9e427eb80ededc5bb2f47db1d931fe388730a6ee378dc9703cd",
+    "live_model_calls": 0,
+    "ordered_output_and_route_sha256": "8fa01fce59d40301ca5a7785f858c57373779b94b398b066de722402bc62f954",
+    "output_byte_matches": 1300,
+    "output_routes": {
+      "native": 1102,
+      "posttrained_occurrence_copy": 1,
+      "top8": 197
+    },
+    "qa1_refusals_retaining_native": 3,
+    "route_matches": 1300,
+    "skipped": 0,
+    "stage_calls": {
+      "copy": 1,
+      "native": 1300,
+      "top8": 200
+    },
+    "tasks": {
+      "cwe": 100,
+      "fwe": 100,
+      "niah_multikey_1": 100,
+      "niah_multikey_2": 100,
+      "niah_multikey_3": 100,
+      "niah_multiquery": 100,
+      "niah_multivalue": 100,
+      "niah_single_1": 100,
+      "niah_single_2": 100,
+      "niah_single_3": 100,
+      "qa_1": 100,
+      "qa_2": 100,
+      "vt": 100
+    }
+  },
+  "created_utc": "2026-12-11T10:38:17+00:00",
+  "execution": {
+    "archive": "Final archive pass through a clean installed wheel. Exact UTF-8 strings and executed return routes compared in memory after execution.",
+    "archive_safety_skips": 0,
+    "fwe": "One archive singleton. Replayed five unrestricted full BF16 head projections from the authenticated source receipt. The fresh synthetic singleton physically executed on CPU and went through source splice.",
+    "grader": "Independent post-execution grade on the hash-pinned historical comparison file, matched byte-for-byte across all rows. Grading keys are external to runtime.",
+    "native_top8": "All 1,500 archive continuations decoded from original token IDs. Host retrieval, rendering, offsets and input token digests recomputed. Zero new CUDA generations.",
+    "new_paid_resources": 0,
+    "packaging_runs": "Fresh physical acceptance receipt counts one distinct fixture and one final two-decision run. The same fixture was also executed twice in integration smoke checks. Tied-logit challenges replay stored synthetic observations in memory.",
+    "scientific_environment": {
+      "numpy": "2.5.5",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.3",
+      "torch": "2.10.0+cu126",
+      "transformers": "5.21.0"
+    }
+  },
+  "fresh_checks": {
+    "altered_observation_tie_fallback": 1,
+    "clean_wheel_cli_executions": 4,
+    "clean_wheel_cli_source_compilations": 4,
+    "exact_token_tape_test": 1,
+    "fresh_cpu_copy_cases": 1,
+    "host_errors": 0,
+    "host_failures": 0,
+    "host_skipped": 0,
+    "host_unittest_methods": 21,
+    "tape_mutation_rejections": 7,
+    "uncached_live_cuda_failure_observed": 1
+  },
+  "limitations": [
+    "CUDA native/top-eight generation was unavailable on the packaging host. Its fail-explicit path was exercised.",
+    "Synthetic public generation streams are caller inputs. They carry no model-execution attestation.",
+    "The archive verifies historical decisions. It does not establish transfer accuracy on unseen rows.",
+    "The lane depends on the shared policy-enabled core. The integrated distribution supplies that dependency."
+  ],
+  "official_grade": {
+    "macro_percent": "18917/195",
+    "rows": 1300,
+    "task_credit": {
+      "cwe": "499/5",
+      "fwe": "298/3",
+      "niah_multikey_1": "100",
+      "niah_multikey_2": "100",
+      "niah_multikey_3": "100",
+      "niah_multiquery": "100",
+      "niah_multivalue": "100",
+      "niah_single_1": "100",
+      "niah_single_2": "100",
+      "niah_single_3": "100",
+      "qa_1": "94",
+      "qa_2": "68",
+      "vt": "100"
+    },
+    "total_credit": "18917/15"
+  },
+  "packaging_public_key_sha256": "6ebfe123eb9f93d329f5322f579a45185618efb3ab07a11ea7ff9b1bca6f7253",
+  "release_file_sha256": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "README.md": "1f200d978f9e51cc1dc7ec0780b6aed241f1299ecda20e1bea4292e1aaa75368",
+    "bundle/README.md": "3f5f26b72616a5b8a047073acd11379de6a3541c1bc13d41ab79de04b98d7aac",
+    "bundle/archive-files.json": "7ce4993f33e651b13e8795f8ea93becd5ab9b826a32b756fb89c0660b6b520ef",
+    "bundle/archive_parity.py": "280bb6b77073fe6f0d95d9a3d1dc3ac5ba519e64b02e67e64c9c9c84ca45442c",
+    "bundle/grading-files.json": "bb20a49e0527f19c80beebd98a88fccd4828fff3d6838b608b0870678fc37aae",
+    "bundle/programs/fwe-copy.ra": "edf7ee1949ce097c2759388418425ebd82dbeafc391e0d2ac0d9556d3994ccb9",
+    "bundle/programs/native.ra": "0df982729f75104a87bf2f65000d97ce13685711d8cf8f7db1b6c83ae590fe54",
+    "bundle/programs/qa-reader.ra": "333806befdec1e7f7a0e48200fe6819056e7948eab4e507354c853a89954fffb",
+    "bundle/receipts/archive-grade.json": "159fccc1317ed566897272474a7c002b20c80ebce21329a2b462c0fae809732d",
+    "bundle/receipts/archive-parity.json": "2b16e33f75f013288cdc7b7e8b11c9cd3b278206e031e9d81f9f0bbc2c2c75a0",
+    "bundle/receipts/cli-tests.json": "34c07c70a66e6ddbf59db96cff8e589c9ccbed0b6f923fe22b96297e1fd50376",
+    "bundle/receipts/embedding-row-digests.json": "600ac920fab1a5f009791eeafe2ff1fa41205258be561b602772f51a47f16f0f",
+    "bundle/receipts/host-tests.json": "407737f181f551fceeae123398723b5f0673b8a3cdbd8a8bd8ff59b90ed4717b",
+    "bundle/receipts/packager.pub.pem": "6ebfe123eb9f93d329f5322f579a45185618efb3ab07a11ea7ff9b1bca6f7253",
+    "bundle/receipts/synthetic-copy.json": "39b0dfc8a0ea42364ba2e4bbf736ca0730161af1f32b842aad9c99169bbefacb",
+    "bundle/receipts/token-input-tests.json": "b0c7fd10d06ac20aba16321eb321baaee7b6be8946ffa8155e9a177fe548ff16",
+    "bundle/ruler.ra": "8c3ae00b94ca972bd21875bfedfb4d93d9a3ab711802e957a02e3e7885359605",
+    "bundle/score.py": "64c3de2beb665321c934552b59e2f951e8326fcdb0e29a799f8a0a0d96a2a4b9",
+    "bundle/source-pins.json": "b1edfe2ed0b975a6e1abd5e1f1c62c10fa99ac2fe78be024c39700275c93a4fb",
+    "bundle/tests/check_cli.py": "6aed9addc07ab640635486a27e88b4c1346801bf88aec48630db1eb9708e09eb",
+    "bundle/tests/check_copy.py": "210619d637d0c3e1e3ecec54146dc21cd86d6b71aea4b473dbaa29d3f6f538aa",
+    "bundle/tests/check_tokens.py": "e033402035944990abd880cf08b55a55d2cac9967f7cf972bd26a1b85804280b",
+    "bundle/tests/fwe-closed.json": "89129d52716f888c5852b884662478154e57ee99fd7c28e705ff859b355e6d68",
+    "bundle/tests/fwe-live-copy.json": "84fed0efb454b6658e0db0e6aaf8d710a4907d455e472c84f67b6d319e4ca01d",
+    "bundle/tests/live-row.json": "b537a0860e356707a0d9443dd842e7807488e55cd1d13354687beaaa4f8240fe",
+    "bundle/tests/qa-refusal.json": "4c175ca3785223cb3bc244a9f9ccc8dc87e0fa3a309ebf4ef5df5a2ee4069e6c",
+    "bundle/tests/test_ruler.py": "c9c5ef3b0b0d5de64578cede23391be45cb3744ee6099ce80684a0604cb71878",
+    "core/src/residual_assembly/policies/_ruler/__init__.py": "59539159156605532d82ff818bc2d05f1443625823016c1595fbd22e5ef51a63",
+    "core/src/residual_assembly/policies/_ruler/adapters.py": "60f49d9e999a7f0d7529c9445b24fe1642b71d5c81c2ab03022a6aecd965436b",
+    "core/src/residual_assembly/policies/_ruler/addressed_attention.py": "9727970ce85b3602d8413b5248e12084452871ac907f5648a5ce9216fc1e038c",
+    "core/src/residual_assembly/policies/_ruler/checkpoint.py": "e2207374c929ed963e7919312baca060123e8042436e0357e25407f2696b8525",
+    "core/src/residual_assembly/policies/_ruler/copy_engine.py": "70dbe453b17dc858e715c8477dbaf0442efc0ec07bd7c317029bcbebd06e83e9",
+    "core/src/residual_assembly/policies/_ruler/fwe.py": "419761b8d50b5724fa8fe1fab3671f89ad4afa5b342c2109e776febc2dd57e04",
+    "core/src/residual_assembly/policies/_ruler/generation.py": "6f79d7ba6b21758be88a9df2d1f1ea005e5a1a88d17e9d98207accec44299843",
+    "core/src/residual_assembly/policies/_ruler/layout.py": "03dc2acfd72783e4748da5c05e5df0cd25759ecfced6d3ce7c5c171cf6bc6626",
+    "core/src/residual_assembly/policies/_ruler/machine.py": "c3ba6e4f110b90760920b4a7d6b14115c0b90306c1c155466d041164ef9aa1bc",
+    "core/src/residual_assembly/policies/_ruler/physical.py": "c1488e96fc994ca73fa9c15585376b2dcf2bd9ed71ea988150fb8d3112007627",
+    "core/src/residual_assembly/policies/_ruler/posttrained-copy.ra": "c067d7d16f4b9b80aee2db627af83fdcf42c3ff2bd118ed3757e8c564eeadb87",
+    "core/src/residual_assembly/policies/_ruler/posttrained_plan.py": "91fbf6dca7c71913df7921416bc298aa39f29590b42fa33b1ded9c82abd6b3c8",
+    "core/src/residual_assembly/policies/_ruler/reader.py": "f504600d0494e0825aff76834c81fb62dd710b20d5c5bb9bb10f5475779919fd",
+    "core/src/residual_assembly/policies/_ruler/refusal.py": "99af3791897dda485ae2962c0f58832957433cf2e8a56a2bd1c56b1b90db9dd7",
+    "core/src/residual_assembly/policies/_ruler/requests.py": "0ef96624f797dbb216e138207444a3552fd627094a6f4ccf9604c5cfcf387336",
+    "core/src/residual_assembly/policies/ruler.py": "74f1c5b1f17d732c3add934ebc90f0ce93d45148f953000285c98fc6ee913f48"
+  },
+  "signer": "One ephemeral Ed25519 packaging-run key, generated in memory. Scope covers the release file hashes below and the recorded local checks.",
+  "source_pins_sha256": "b1edfe2ed0b975a6e1abd5e1f1c62c10fa99ac2fe78be024c39700275c93a4fb",
+  "suite": "ruler",
+  "synthetic_physical": {
+    "challenged_tape_fallback_sha256": "b293f462389c69c4ac157bb5a3647f26b27bf32b181d5ea63e7980c154f96f65",
+    "challenged_tied_projection_tests": 1,
+    "endpoint": {
+      "ids": [
+        27415,
+        198
+      ],
+      "input_sha256": "78d06f1d32e0ff270bcc8f39140cedc4e8f006ea4824fd35f9908908772bd095",
+      "ordinal": 2,
+      "passed": true,
+      "projections": [
+        "5169db5ce79991131fe98f7c0f697c5098fe4176480ab23b0f232e6d850c42c0",
+        "0ad6646ee9d957833d2b67d80e0fc541ad3a6cdd713541b06240acb844dfab6e"
+      ],
+      "stop": "LF",
+      "text": " mint\n"
+    },
+    "live_decoder_head_decisions": 2,
+    "live_generation_calls": 0,
+    "live_synthetic_copy_runs": 1,
+    "raw_native_source": "explicit synthetic input",
+    "utf8_result_sha256": "765ba6624361c9b4c680fa3e2d00bc90aaa3fa4fc1d5efb13fd0eb9d95276811"
+  }
+}

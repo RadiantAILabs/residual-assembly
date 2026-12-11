@@ -1,0 +1,20 @@
+target qwen.policy
+policy longbench
+input row: json
+let game = game_scope(row)
+let totals = game_totals(game)
+let ranked = offered_rank(game, totals)
+let game_return = has_letter(ranked)
+let boxed_rank = boxed(ranked)
+return boxed_rank if game_return
+let binding = named_windows(row)
+let active = calibrated_gate(binding)
+let inherited = native_bypass(row, active)
+return inherited unless active
+let scores = signed_grid_scores(binding)
+let letter = unique_letter(scores)
+let accepted = has_letter(letter)
+let boxed_letter = boxed(letter)
+return boxed_letter if accepted
+let carry = native_text(row)
+return carry

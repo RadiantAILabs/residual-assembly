@@ -1,0 +1,1 @@
+{"platform":"atcoder","question_id":"local-array-length-118","question_content":"Given an integer array on one line, print the number of entries.\n","starter_code":null,"public_test_cases":[{"input":"6 4 1\n","output":"3\n","testtype":"stdin"}]}
