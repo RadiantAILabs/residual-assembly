@@ -1,3 +1,4 @@
+from dataclasses import replace
 import unittest
 
 from residual_assembly.contracts import OPERATIONS
@@ -27,3 +28,12 @@ class QualificationTests(unittest.TestCase):
         self.assertNotIn("pointwise_95_lower", result)
         search = [r for r in measurements("search.read") if r["method"] == "fixed_panel"]
         self.assertEqual([(r["successes"], r["trials"]) for r in search], [(8, 8), (7, 8)])
+
+    def test_stability_is_scoped_to_an_explicit_operation_decision(self):
+        boundary = OPERATIONS["literal.return_lf"]
+        self.assertEqual(boundary.stability, "stable")
+        self.assertEqual(boundary.status, "compiled")
+        self.assertEqual(OPERATIONS["literal.retry_fitted"].stability, "experimental")
+        self.assertEqual(OPERATIONS["literal.single_head"].stability, "experimental")
+        with self.assertRaisesRegex(ValueError, "Unknown operation stability"):
+            replace(boundary, stability="compiled")

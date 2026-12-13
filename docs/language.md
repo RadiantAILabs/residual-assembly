@@ -50,16 +50,18 @@ The loop accepts one bound read followed by optional site interventions and one 
 
 ### Literal word permutations
 
+Use the stable explicit return when the program owns the end of the output line. This program reverses the words in a mixed list. [Admission and contract](operation-stability.md#stable-literal-return)
+
 ```text
 target qwen.generate
-source = input.word_spans.permuted(pair_swap)
+source = input.word_spans.permuted(mixed_reversal)
 prompt = aligned(input)
 
 for each output token:
     value = read(source.next()) using fitted
     emit greedy using value
 
-on source exhausted: release
+on source exhausted: return lf
 ```
 
 Pass the raw data file to `--prompt-file`. Each record is a lowercase ASCII word (`[a-z]+`) or, for mixed reversal, an unsigned digit string (`[0-9]+`). Use exactly one ASCII space between records and no leading space, trailing space or final newline. Supply at least one word. The program chooses the permutation.
@@ -68,24 +70,24 @@ Pass the raw data file to `--prompt-file`. Each record is a lowercase ASCII word
 |---|---|
 | [pair_swap](../examples/literal/pair-swap.ra) | Swap neighbors within each adjacent pair. Requires an even number of words. |
 | [deinterleave](../examples/literal/deinterleave.ra) | Visit the words at one-based odd positions, then those at even positions. |
-| [mixed_reversal](../examples/literal/mixed-reversal.ra) | Skip digit records and visit the words in reverse order. |
+| [mixed_reversal](../examples/literal/mixed-reversal-return.ra) | Skip digit records and visit the words in reverse order. |
 
 ```sh
-printf '%s' 'lamp cow bag sun pen fox hat oak' > input.txt
-ra-compile examples/literal/pair-swap.ra --inspect
-ra-compile examples/literal/pair-swap.ra -o pairs.tqc
-ra-run pairs.tqc --model "$QWEN_MODEL" --prompt-file input.txt
+printf '%s' '166 log key hill 217 leaf rain jar 268 log rug' > input.txt
+ra-compile examples/literal/mixed-reversal-return.ra --inspect
+ra-compile examples/literal/mixed-reversal-return.ra -o reverse.tqc
+ra-run reverse.tqc --model "$QWEN_MODEL" --prompt-file input.txt
 ```
 
 `aligned(input)` supplies the operation’s fixed instruction and two worked examples, followed by `Input: `, the caller’s exact bytes, and a newline plus `Output:`. The host tokenizes that complete prompt once to locate word spans. It permutes word **occurrences** and traverses each occurrence’s token pieces in their original order. The trace gives the complete `prompt` and `input_ids`. In `words`, `chars` are half-open intervals relative to the data and `positions` are zero-based absolute prompt token indices. `data_start` locates the data in prompt characters.
 
 For each scheduled piece the host supplies its position. Qwen computes the contextual values and native attention. At blocks 27 and 31 the fitted writer moves each of 16 query-head mixtures toward its addressed V by a signed per-head gain and adds a per-head offset to the pre-sigmoid gate at the prediction position. The native projection, remaining model computation and full-vocabulary greedy decoder produce the token. The bank contains 64 fixed scalars. The prompt, source positions and controls are sufficient to run the program.
 
-This binding runs one list on the CPU in BF16 with eager Qwen3.5-4B-Base attention. The two selected modules use the fitted attention implementation for the addressed decision. Independent model instances can run concurrently. A single list costs one body forward for the fixed prompt stem, then one cached body forward and vocabulary projection per emitted token, including the first decision on the remaining prompt. The decoder feeds back each winner. A generated EOS or any decoded LF ends the run, even during an addressed read. After the last piece both interventions release and decoding continues natively, up to `max(12, source_pieces + 4)` total decisions. Inspect `steps[].source_token_position` (null after release), `source_token` and `emitted` to distinguish the requested read from Qwen’s choice. `text` preserves the full decoded output, `line` holds the text through the first boundary (excluding it), and `stop` records `LF`, `EOS` or `cap`.
+This binding runs one list on the CPU in BF16 with eager Qwen3.5-4B-Base attention. The two selected modules use the fitted attention implementation for the addressed decision. Independent model instances can run concurrently. A single list costs one body forward for the fixed prompt stem, then one cached body forward and vocabulary projection per emitted token, including the first decision on the remaining prompt. The decoder feeds back each winner. A generated EOS or any decoded LF ends the run, even during an addressed read. With `on source exhausted: release`, both interventions release after the last piece and decoding continues natively, up to `max(12, source_pieces + 4)` total decisions. Inspect `steps[].source_token_position` (null after release), `source_token` and `emitted` to distinguish the requested read from Qwen’s choice. `text` preserves the full decoded output, `line` holds the text through the first boundary (excluding it), and `stop` records `LF`, `EOS` or `cap`.
 
-A program that owns the output boundary can use `on source exhausted: return lf`. At the first decision after the scheduled pieces, the runtime supplies Qwen's LF embedding at its final normalization layer. The full vocabulary head chooses the token. If LF loses, subsequent decisions run with the interventions released. Early LF or EOS still ends the run. [Mixed reversal program](../examples/literal/mixed-reversal-return.ra)
+With `on source exhausted: return lf`, at the first decision after the scheduled pieces, the runtime supplies Qwen's LF embedding at its final normalization layer. The full vocabulary head chooses the token. If LF loses, subsequent decisions run with the interventions released. Early LF or EOS still ends the run. [Mixed reversal program](../examples/literal/mixed-reversal-return.ra)
 
-For literal copying, `using block[27].head[1] gain 1.5 then fitted on mismatch` first tries the specified attention head. If its vocabulary winner differs from the addressed input token, the program repeats that decision with the fitted writer at blocks 27 and 31, from the original prefix and cache. Each retry adds one body forward and vocabulary projection. Only the accepted pass advances the stream. This predicate requires a literal source ID. A semantic implication needs a different test. [Pair swap program](../examples/literal/pair-swap-retry.ra) · [Trace checks](composition-contracts.md)
+The experimental literal-copy form `using block[27].head[1] gain 1.5 then fitted on mismatch` first tries the specified attention head. If its vocabulary winner differs from the addressed input token, the program repeats that decision with the fitted writer at blocks 27 and 31, from the original prefix and cache. Each retry adds one body forward and vocabulary projection. Only the accepted pass advances the stream. This predicate requires a literal source ID. A semantic implication needs a different test. [Pair swap program](../examples/literal/pair-swap-retry.ra) · [Trace checks](composition-contracts.md)
 
 
 ## Terms used in a plan

@@ -115,7 +115,7 @@ ra-run sum-records.tqc --model "$QWEN_MODEL" --prompt-file examples/mixed-record
 
 For these two programs, the record backend implements selection, reversal, and arithmetic. It writes each resulting character’s token embedding into Qwen’s final residual. The decoder takes the full-vocabulary argmax. [Record backend](src/residual_assembly/backends/qwen35/record_runtime.py)
 
-[Generation walkthrough](docs/qwen35.md#program-one-output-decision) · [Passing tokens between generations](docs/generation-composition.md#reading-a-token-from-learned-attention) · [Memory, counters and tests](docs/features.md#external-latent-memory) · [Programming challenges](examples/challenges/README.md)
+[Stable and experimental operations](docs/operation-stability.md) · [Generation walkthrough](docs/qwen35.md#program-one-output-decision) · [Passing tokens between generations](docs/generation-composition.md#reading-a-token-from-learned-attention) · [Memory, counters and tests](docs/features.md#external-latent-memory) · [Programming challenges](examples/challenges/README.md)
 
 ## License
 

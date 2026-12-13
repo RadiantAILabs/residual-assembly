@@ -46,6 +46,8 @@ Follow an existing target through the [compiler](src/residual_assembly/compiler)
 
 When composing operations, include a failing trajectory and a passing control. Verify the actual consumer input, the first divergent decision and the final free-running result. Keep evaluator references out of generation. [Composition checks](docs/composition-contracts.md)
 
+Declare new operations experimental in the catalog. Promote a scoped contract using the [stable-operation rules](docs/operation-stability.md).
+
 Give each new operation a falsifiable postcondition and a runnable check in the [contract catalog](docs/operation-contracts.md). At an execution handoff, preserve the original request and identify the artifact, cache or tensor the next instruction receives. Compare native passthrough against stock Qwen at the same precision and forward geometry. Report behavioral reliability with its tested input family and denominator. [Native handoffs](docs/native-handoffs.md) · [Scoring reliability](docs/operation-reliability.md)
 
 Run `python -m unittest discover -s tests` for the core suite. To include live memory conformance, set `RA_MEMORY_CHECKPOINT="$QWEN_MODEL"` on that command in the Qwen environment. Check the reported skips before describing coverage. [Test suite](tests)

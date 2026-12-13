@@ -4,6 +4,8 @@ List the source spellings and inspect an operation by stable ID. For example, `m
 
 An operation can satisfy its individual postcondition while the next instruction consumes the wrong operand or produces the wrong result. Use the [composition contracts](composition-contracts.md) to inspect each reached handoff and the full free-running outcome.
 
+The catalog reports `stability` separately from dispatch `status`. The [admission rules and decisions](operation-stability.md) define how a tested operation becomes stable.
+
 From a checkout with the base package installed, run
 
 ```sh

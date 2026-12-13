@@ -1,5 +1,6 @@
 """Small immutable records. Importing the catalog requires only the standard library."""
 from dataclasses import dataclass
+from typing import Literal
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,12 @@ class Operation:
     status: str
     checks: tuple[str, ...]
     stages: tuple[Stage, ...] = ()
+    # Older catalog entries can predate an explicit admission decision.
+    stability: Literal["stable", "experimental"] | None = None
+
+    def __post_init__(self):
+        if self.stability not in (None, "stable", "experimental"):
+            raise ValueError(f"Unknown operation stability: {self.stability!r}")
 
     @property
     def check_command(self):
