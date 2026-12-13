@@ -4,7 +4,7 @@ Residual Assembly lets you program how Qwen reads its input and produces each ou
 
 **Residual Assembly’s two-counter executor is Turing complete** given deterministic Qwen digit operations, growable external storage, and arbitrarily many steps. Frozen Qwen computes the counter updates, zero tests, and branches. The host stores the digits and supplies the clock. [Proof and the 40-case digit check](docs/two-counter-proof.md)
 
-See the docs for the [feature reference](docs/features.md) and [.ra target bindings](docs/readable-bindings.md).
+See the [feature reference](docs/features.md), [.ra target bindings](docs/readable-bindings.md), [operation contracts](docs/operation-contracts.md) and [native Qwen handoffs](docs/native-handoffs.md).
 
 ## Find the word before the second bugle
 

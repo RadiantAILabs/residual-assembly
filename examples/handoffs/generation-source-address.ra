@@ -1,0 +1,6 @@
+target qwen.compose
+project inputs = source_inputs(input.request) as native_inputs
+native forward score from inputs:
+    option use_cache = false
+    emit output as scored
+project position = best_source(input.request, scored) as artifact

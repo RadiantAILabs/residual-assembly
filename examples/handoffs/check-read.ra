@@ -1,0 +1,5 @@
+target qwen.search
+read finding = "What short answer does the supporting note give for the original request?" from unread
+collect cited = finding
+check verdict = input.question against cited
+return verdict

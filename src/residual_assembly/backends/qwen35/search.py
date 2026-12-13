@@ -1,8 +1,21 @@
-"""Run a compiled qwen.search program with private, per-request artifacts."""
+"""Run a compiled qwen.search program with request-local artifacts and handoffs."""
 
 import re
 
+from ...runtime.handoffs import operation
 from .search_fields import _value_span, ground_field, read_field, render
+
+
+def _text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _bool(value):
+    return type(value) is bool
+
+
+def _verdict(value):
+    return isinstance(value, str) and value in ("supported", "contradicted", "insufficient")
 
 
 def validate_packet(packet):
@@ -29,6 +42,37 @@ class _Unavailable(Exception):
     def __init__(self, event):
         super().__init__(event["reason"])
         self.event = event
+
+
+class _FieldReader:
+    """The two actual backend calls made by search_fields, inside its parser boundary."""
+
+    def __init__(self, execution, pc, event):
+        self.execution = execution
+        self.pc = pc
+        self.event = event
+
+    def emission(self, port, raw):
+        port.send("after", raw, details=self.event)
+        # Readers may attach diagnostics. The compiler and interpreter own the
+        # instruction, eligible pool, attempt and yet-to-be-parsed address.
+        if isinstance(raw, dict) and raw.keys() & self.event.keys():
+            return {**raw, **self.event}
+        return raw
+
+    def ground(self, prompt):
+        with self.execution.boundary(self.pc, "ground_field") as port:
+            prompt = port.send("before", prompt, accepts=_text)
+            self.event["prompt"] = prompt
+            return self.emission(port, self.execution.native.ground(prompt))
+
+    def read(self, prompt, notes, mode, eligible, scorer, **options):
+        with self.execution.boundary(self.pc, "read_field") as port:
+            prompt = port.send("before", prompt, accepts=_text,
+                               details=dict(mode=mode, eligible=tuple(eligible), scorer=scorer, **options))
+            self.event["prompt"] = prompt
+            emission = self.execution.native.read(prompt, notes, mode, eligible, scorer, **options)
+            return self.emission(port, emission)
 
 
 class _Execution:
@@ -103,11 +147,11 @@ class _Execution:
                 reachable.add(pc)
         return reachable
 
-    def read(self, step, attempted=()):
+    def read(self, pc, step, attempted):
         name = step["name"]
         event = self.record(step, attempt=1 + len(attempted), prior_read_addresses=list(self.history))
         facts = [self.require(ref) for ref in step["using"]]
-        artifact = read_field(self.native, self.packet, event, facts, self.eligible(step, attempted))
+        artifact = read_field(_FieldReader(self, pc, event), self.packet, event, facts, self.eligible(step, attempted))
         if event["selected_address"] is not None:
             self.history.append(event["selected_address"])
         self.last_reads[name] = event
@@ -138,13 +182,13 @@ class _Execution:
     def bind_scalar(self, event, outcome, kind):
         if not isinstance(outcome, dict) or not isinstance(outcome.get("value"), str):
             raise ValueError(f"Expected a string value from search {event['op']}")
-        if kind == "verdict" and outcome["value"] not in ("supported", "contradicted", "insufficient"):
+        if kind == "verdict" and not _verdict(outcome["value"]):
             raise ValueError(f"Unknown search verdict: {outcome['value']!r}")
         name = event["name"]
         self.artifacts[name] = dict(name=name, kind=kind, value=outcome["value"], address=None)
         event.update(outcome, address=None)
 
-    def check(self, step):
+    def check(self, pc, step):
         name = step["source"]
         event = self.record(step)
         if name in self.last_reads:
@@ -156,49 +200,54 @@ class _Execution:
                 event.update(evidence=None, rendered_claim=None, reason=read["reason"])
                 self.bind_scalar(event, dict(value="insufficient", sources=[]), "verdict")
                 return
-            evidence = self.collect_parts([(self.require(name), False)])
+            parts = [(self.require(name), False)]
+            with self.boundary(pc, "collect_evidence") as port:
+                port.send("before", parts)
+                evidence = port.send("after", self.collect_parts(parts))
         else:
             evidence = self.require(name)
         claim = self.packet["question"] if "claim_from" in step else render(step["claim"], self.require)
-        event.update(evidence=evidence, rendered_claim=claim)
-        outcome = self.evidence.check_claim(self.native, claim, evidence)
+        with self.boundary(pc, "check_claim") as port:
+            claim = port.send("before", claim, accepts=_text, details=evidence)
+            event.update(evidence=evidence, rendered_claim=claim)
+            outcome = self.evidence.check_claim(self.native, claim, evidence)
+            port.send("after", outcome, details=event)
         self.bind_scalar(event, outcome, "verdict")
 
-    def retry(self, pc, step):
-        read, check = self.steps[pc - 2:pc]
-        attempted = []
-        for retries_done in range(step["limit"] + 1):
-            last = self.last_reads[step["read"]]
-            selected = last["selected_address"]
-            if selected is not None:
-                attempted.append(selected)
-            verdict = self.require(step["check"])["value"]
-            event = self.record(step, attempt=last["attempt"], observed=verdict,
-                                attempted_addresses=list(attempted), retried=False)
-            if verdict != step["state"]:
-                event["reason"] = "condition_false"
-            elif selected is None:
-                event["reason"] = last.get("reason", "no_progress")
-            elif retries_done == step["limit"]:
-                event["reason"] = "limit_reached"
-            elif not self.eligible(read, attempted):
-                event["reason"] = "empty_candidate_pool"
-            else:
-                event["retried"] = True
-                self.read(read, attempted)
-                self.check(check)
-                continue
-            return
+    def retry(self, pc, step, attempted, port):
+        read = self.steps[pc - 2]
+        last = self.last_reads[step["read"]]
+        selected = last["selected_address"]
+        if selected is not None:
+            attempted.append(selected)
+        verdict = self.require(step["check"])["value"]
+        condition = port.send("before", verdict == step["state"], accepts=_bool,
+                              details=dict(observed=verdict, attempted_addresses=list(attempted)))
+        event = self.record(step, attempt=last["attempt"], observed=verdict,
+                            attempted_addresses=list(attempted), retried=False)
+        if not condition:
+            event["reason"] = "condition_false"
+        elif selected is None:
+            event["reason"] = last.get("reason", "no_progress")
+        elif len(attempted) > step["limit"]:
+            event["reason"] = "limit_reached"
+        elif not self.eligible(read, attempted):
+            event["reason"] = "empty_candidate_pool"
+        else:
+            event["retried"] = True
+        port.send("after", event["retried"], details=event)
+        return pc - 2 if event["retried"] else pc + 1
 
-    def branch(self, step, pc):
+    def branch(self, step, pc, port):
         ref = step["ref"]
         if ref in self.last_reads:
             observed = self.last_reads[ref]["status"]
             self.pending.pop(ref, None)
         else:
             observed = self.require(ref)["value"]
-        taken = observed == step["state"]
-        self.record(step, observed=observed, taken=taken)
+        taken = port.send("before", observed == step["state"], accepts=_bool, details=dict(observed=observed))
+        event = self.record(step, observed=observed, taken=taken)
+        port.send("after", taken, details=event)
         if taken:
             target = self.labels.get(step["label"])
             if target is None or target <= pc:
@@ -206,53 +255,119 @@ class _Execution:
             return target
         return pc + 1
 
+    def boundary(self, pc, op):
+        return operation("qwen.search", pc, op, self.steps[pc], self.packet, self.artifacts,
+                         engine=getattr(self.native, "engine", None))
+
+    def evaluate(self, pc, step, attempted, port):
+        op = step["op"]
+        literal = {"ground": "question", "read": "question", "write": "instruction"}.get(op)
+        if literal:
+            value = port.send("before", step[literal], accepts=_text,
+                              details=dict(prior_read_addresses=tuple(self.history), attempted=tuple(attempted)))
+            if value != step[literal]:
+                step = dict(step, **{literal: value})
+        else:
+            port.send("before")
+        if op == "return":
+            artifact = self.require(step["name"])
+            if artifact.get("kind") == "evidence_set":
+                value, address = artifact, None
+            else:
+                value, address = artifact["value"], artifact["address"]
+            event = self.record(step, value=value, address=address)
+            return port.send("after", dict(status="returned", value=value, address=address), details=event)
+        if op == "label":
+            self.record(step)
+        elif op == "read":
+            self.read(pc, step, attempted)
+        elif op == "ground":
+            event = self.record(step)
+            artifact = ground_field(_FieldReader(self, pc, event), self.packet, event)
+            if artifact is not None:
+                self.artifacts[step["name"]] = artifact
+        elif op == "check":
+            self.check(pc, step)
+        elif op == "collect":
+            self.collect(step)
+        elif op in ("store", "recall"):
+            self.memory_step(step)
+        elif op == "write":
+            event = self.record(step)
+            evidence = self.require(step["source"])
+            outcome = self.evidence.write_evidence(self.native, self.packet["question"],
+                                                   step["instruction"], evidence)
+            self.bind_scalar(event, outcome, "text")
+        else:
+            raise ValueError(f"Unknown search instruction: {op!r}")
+
+        event = self.trace[-1]
+        artifact = self.artifacts.get(step.get("name"))
+        if op in ("ground", "read"):
+            return self.finish_field(port, event, artifact)
+        if op in ("check", "write"):
+            accepts = _verdict if op == "check" else lambda v: isinstance(v, str)
+            value = port.send("after", artifact["value"], accepts=accepts, details=event)
+            if value != artifact["value"]:
+                self.artifacts[step["name"]] = dict(artifact, value=value)
+                event["effective"] = dict(value=value, owner="host")
+        else:
+            port.send("after", artifact, details=event)
+
+    def finish_field(self, port, event, artifact):
+        """Only an actual source can carry a projected field into later operations."""
+        ground = event["op"] == "ground"
+        address = None if ground else event["selected_address"]
+        has_source = ground or address is not None
+        produced = artifact["value"] if artifact is not None else None
+        value = port.send("after", produced, details=event, accepts=_text if has_source else None)
+        if value is None:
+            return _failed(event) if ground else None
+        if value != produced:
+            name = event["name"]
+            source = self.packet["question"] if ground else self.packet["notes"][address]
+            self.artifacts[name] = dict(name=name, value=value, address=address, source_text=source,
+                                        value_span=_value_span(source, value))
+            event["effective"] = dict(value=value, status="ok", owner="host")
+            if not ground and artifact is None:
+                # Keep the original invalid emission in the trace. Future guards
+                # observe the projected field at the already selected address.
+                self.last_reads[name] = dict(event, status="ok")
+                self.pending.pop(name)
+
     def run(self):
         pc = 0
+        attempted = []
         while pc < len(self.steps):
             for name, paths in self.pending.items():
                 if pc not in paths:
                     raise _Unavailable(self.last_reads[name])
             step = self.steps[pc]
             op = step["op"]
-            if op == "return":
-                artifact = self.require(step["name"])
-                if artifact.get("kind") == "evidence_set":
-                    value, address = artifact, None
-                else:
-                    value, address = artifact["value"], artifact["address"]
-                self.record(step, value=value, address=address)
-                return dict(status="returned", value=value, address=address)
-            if op == "if":
-                pc = self.branch(step, pc)
-                continue
-            if op == "label":
-                self.record(step)
-            elif op == "read":
-                self.read(step)
-            elif op == "ground":
-                event = self.record(step)
-                artifact = ground_field(self.native, self.packet, event)
-                if artifact is None:
-                    raise _Unavailable(event)
-                self.artifacts[step["name"]] = artifact
-            elif op == "check":
-                self.check(step)
-            elif op == "retry":
-                self.retry(pc, step)
-            elif op == "collect":
-                self.collect(step)
-            elif op in ("store", "recall"):
-                self.memory_step(step)
-            elif op == "write":
-                event = self.record(step)
-                evidence = self.require(step["source"])
-                outcome = self.evidence.write_evidence(self.native, self.packet["question"],
-                                                       step["instruction"], evidence)
-                self.bind_scalar(event, outcome, "text")
-            else:
-                raise ValueError(f"Unknown search instruction: {op!r}")
+            with self.boundary(pc, op) as port:
+                if op == "if":
+                    pc = self.branch(step, pc, port)
+                    continue
+                if op == "retry":
+                    following = self.retry(pc, step, attempted, port)
+                    if following > pc:
+                        attempted.clear()
+                    pc = following
+                    continue
+                try:
+                    result = self.evaluate(pc, step, attempted, port)
+                except _Unavailable as error:
+                    port.send("after", None, details=error.event)
+                    return _failed(error.event)
+                if result is not None:
+                    return result
             pc += 1
         raise ValueError("Search reached the end without returning")
+
+
+def _failed(event):
+    return dict(status=event["status"], failed_stage=event["name"], reason=event["reason"],
+                value=None, address=None)
 
 
 def _execute(steps, packet, native, *, evidence_ops=None):
@@ -260,12 +375,19 @@ def _execute(steps, packet, native, *, evidence_ops=None):
     try:
         result = execution.run()
     except _Unavailable as error:
-        event = error.event
-        result = dict(status=event["status"], failed_stage=event["name"], reason=event["reason"],
-                      value=None, address=None)
+        result = _failed(error.event)
     if "id" in packet:
         result["id"] = packet["id"]
     return dict(result, artifacts=execution.artifacts, trace=execution.trace)
+
+
+def execute(config, packet, native, *, evidence_ops=None):
+    """Execute validated search on a supplied reader (NativeSearch for a loaded Qwen engine)."""
+    from ...compiler.search_plan import build
+
+    build(config)
+    validate_packet(packet)
+    return _execute(config["search_steps"], packet, native, evidence_ops=evidence_ops)
 
 
 def live_search(config, checkpoint, packet):

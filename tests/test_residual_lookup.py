@@ -39,6 +39,31 @@ class ResidualLookupTests(unittest.TestCase):
             with self.subTest(old=old), self.assertRaises(ValueError):
                 residual_lookup_plan.parse(EXAMPLE.read_text().replace(old, new))
 
+    def test_standalone_space_plan(self):
+        from hashlib import sha256
+
+        baseline = build_plan(compile_program(EXAMPLE))
+        encoded = (json.dumps(baseline, indent=2) + "\n").encode()
+        self.assertEqual(sha256(encoded).hexdigest(),
+                         "aec814d931e636ef2b945192866279950fe049881273802af42eda542b1717c2")
+        example = EXAMPLE.with_name("standalone-space.ra")
+        config = compile_program(example)
+        self.assertEqual(config, dict(baseline["operands"], word_boundary="literal_space_reset"))
+        plan = build_plan(config)
+        self.assertEqual(plan["base_deployment_sha256"], baseline["deployment_sha256"])
+        self.assertEqual(plan["assets_sha256"], baseline["assets_sha256"])
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "reset.tqc"
+            path.write_text(json.dumps(plan))
+            self.assertEqual(load_plan(path), config)
+            path.write_text(json.dumps(dict(plan, operands=baseline["operands"])))
+            with self.assertRaises(ValueError):
+                load_plan(path)
+        with self.assertRaises(ValueError):
+            build_plan(dict(config, word_boundary="any_whitespace"))
+        with self.assertRaises(ValueError):
+            residual_lookup_plan.parse(example.read_text().replace("standalone space", "whitespace"))
+
     def test_request_and_piece_coordinates(self):
         for template in (grammar.WORKED, grammar.DIRECT, grammar.PARAPHRASED):
             # The learned selection deliberately points to "ab" instead of the true predecessor "be".
@@ -89,6 +114,39 @@ class ResidualLookupTests(unittest.TestCase):
              patch.object(engine.AutoTokenizer, "from_pretrained", side_effect=OSError("loading tokenizer")):
             with self.assertRaisesRegex(OSError, "loading tokenizer"):
                 residual_lookup.execute(compile_program(EXAMPLE), Path("checkpoint"), prompt)
+
+    @unittest.skipUnless(EXTRAS, "requires Qwen extras")
+    def test_literal_space_reset(self):
+        import torch
+        from residual_assembly.backends.qwen35.operators.lookup import ascii_space_reference, word_tags
+
+        # The first two coordinates drive the learned attached-space and LF probes.
+        # The lexical continuation differs from the reference only in its last coordinate.
+        plain, space, attached, digit, lf = range(5)
+        embed = torch.nn.Embedding.from_pretrained(torch.tensor([
+            [-1., -1., 2.], [-1., -1., 1.], [1., -1., 1.], [-1., -1., 0.], [-1., 1., 1.],
+        ]))
+        tok = Mock()
+        tok.encode.return_value = [space]
+        ref = ascii_space_reference(tok, embed)
+        tok.encode.assert_called_once_with(" ", add_special_tokens=False)
+        bank = {"space.weight": torch.tensor([[1., 0., 0.]]), "space.bias": torch.zeros(1),
+                "lfWeight": torch.tensor([0., 1., 0.]), "lfBias": torch.zeros(1)}
+        for pieces, expected in (
+            ([], []), ([plain], [1]), ([space], [0]), ([space, plain, space], [0, 1, 0]),
+            ([plain, space, plain, plain, attached, plain], [1, 0, 1, 2, 1, 2]),
+            ([plain, space, digit, digit, space, plain], [1, 0, 0, 0, 0, 1]),
+            ([plain, lf, plain, plain, lf, space, space, plain, lf], [1, 0, 1, 2, 0, 0, 0, 1, 0]),
+        ):
+            with self.subTest(pieces=pieces):
+                ids = torch.tensor([pieces], dtype=torch.long)
+                actual = word_tags(embed(ids), ids.eq(digit), bank, space_reference=ref)
+                self.assertEqual(actual.tolist(), [expected])
+        ids = torch.tensor([plain, space, plain, plain])
+        self.assertEqual(word_tags(embed(ids), ids.eq(digit), bank).tolist(), [1, 2, 2, 2])
+        tok.encode.return_value = []
+        with self.assertRaises(ValueError):
+            ascii_space_reference(tok, embed)
 
     @unittest.skipUnless(EXTRAS, "requires Qwen extras")
     def test_order_and_relative_readout(self):

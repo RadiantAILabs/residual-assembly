@@ -3,10 +3,12 @@
 import hashlib
 import json
 import re
-from contextlib import nullcontext
+from contextlib import ExitStack, nullcontext
 from importlib.resources import files
+from unittest.mock import patch
 
 from ...compiler import literal_plan
+from .transfer_runtime import run_request
 
 # Each fixed demonstration belongs to the prompt, before the caller's data.
 PROMPTS = {
@@ -72,7 +74,45 @@ def bind(tokenizer, order, data):
                 stem_length=len(stem_ids), words=words, source_schedule=schedule)
 
 
-def generate(engine, writer, bound):
+def generate(engine, writer, bound, *, sites=None):
+    """Use an already bound source map as the caller's request."""
+    return run_request("qwen.generate", engine, {}, bound,
+                       lambda value, stages: _generate(engine, writer, value, stages), sites=sites)
+
+
+class _FittedRead:
+    """Send each actual fitted head mixture before Qwen gates and projects it."""
+
+    def __init__(self, engine, writer, stages, step, position):
+        self.engine = engine
+        self.writer = writer
+        self.stages = stages
+        self.step = step
+        self.position = position
+        self.sites = writer.sites
+        modules = [engine.body.layers[i].self_attn for i in self.sites]
+        self.original_configs = [(module, module.config) for module in modules]
+
+    def gates(self, engine, hooks, lanes):
+        self.gate_hooks = hooks.enter_context(ExitStack())
+        self.lanes = lanes
+        self.writer.gates(engine, self.gate_hooks, lanes)
+
+    def mix(self, layer, mixture, values, source, groups):
+        fitted = self.writer.mix(layer, mixture, values, source, groups)
+        # The fitted backend expects a private literal_mix kwarg. A native
+        # forward inside the callback uses the original modules and gates.
+        self.gate_hooks.close()
+        with ExitStack() as native:
+            for module, config in self.original_configs:
+                native.enter_context(patch.object(module, "config", config))
+            fitted = self.stages.tensor("read", self.step, fitted, block=layer, position=self.position,
+                                        native=mixture, values=values, source=source)
+        self.writer.gates(self.engine, self.gate_hooks, self.lanes)
+        return fitted
+
+
+def _generate(engine, writer, bound, stages):
     """Run the single-list cached prefill and feed back each full-vocabulary greedy decision."""
     import torch
     from .literal_attention import addressed
@@ -84,8 +124,17 @@ def generate(engine, writer, bound):
             eos.update([ids] if isinstance(ids, int) else ids)
 
     schedule = bound["source_schedule"]
+    if stages:
+        stages.artifacts.update(bound=bound, writer=writer)
+        eligible = set(schedule)
+        schedule = stages.send("source_schedule", -1, schedule, accepts=lambda s: isinstance(s, list)
+                               and all(type(p) is int and p in eligible for p in s))
+        bound = dict(bound, source_schedule=schedule)
+        stages.artifacts["source_schedule"] = schedule
     cap = max(literal_plan.MIN_CAP, len(schedule) + literal_plan.SLACK)
     tokens, steps = [], []
+    if stages:
+        stages.artifacts["emitted"] = tokens
     stem_length = bound["stem_length"]
     prompt_ids = torch.tensor([bound["input_ids"]])
     # The frozen single-list runner prefills the fixed stem separately, before any edit.
@@ -93,17 +142,40 @@ def generate(engine, writer, bound):
     ids = prompt_ids[:, stem_length:]
     for step in range(cap):
         position = schedule[step] if step < len(schedule) else None
-        read = addressed(engine, writer, position) if position is not None else nullcontext({})
+        if stages:
+            if position is None:
+                stages.send("release", step, None, cache=cache)
+            else:
+                position = stages.send("address", step, position, accepts=lambda p: type(p) is int and p in eligible,
+                                       cache=cache)
+        read_sites = []
+        if position is None:
+            read = nullcontext({})
+        else:
+            fitted = _FittedRead(engine, writer, stages, step, position) if stages else writer
+            read = addressed(engine, fitted, position, observations=read_sites)
         with read as controls:
             out = engine.body(input_ids=ids, past_key_values=cache, use_cache=True, **controls)
         cache = out.past_key_values
-        logits = engine.head(out.last_hidden_state[:, -1]).float()
+        state = out.last_hidden_state[:, -1]
+        if stages:
+            state = stages.tensor("writer", step, state, position=position, cache=cache)
+        logits = engine.head(state).float()
         winner = logits.argmax(-1)
-        token = int(winner.item())
+        model_winner = int(winner.item())
+        token = model_winner
+        if stages:
+            effective = stages.emit(step, token, logits, input_ids=ids, position=position, cache=cache)
+            if effective != token:
+                winner = winner.new_tensor([effective])
+                token = effective
         tokens.append(token)
         # Observe the addressed token and its scores only after decoding.
         best = logits[0].topk(2).values
-        trace = dict(source_token_position=position, emitted=token, top_margin=float(best[0] - best[1]))
+        trace = dict(source_token_position=position, read_sites=read_sites, model_winner=model_winner,
+                     emitted=token, top_margin=float(best[0] - best[1]))
+        if step:
+            trace["input_feedback"] = ids[0].tolist()
         if position is not None:
             source = bound["input_ids"][position]
             trace.update(source_token=source, source_rank=1 + int((logits[0] > logits[0, source]).sum()),
@@ -126,7 +198,7 @@ def generate(engine, writer, bound):
                 cap=cap, body_forwards=1 + len(tokens))
 
 
-def live_literal(config, model, data):
+def live_literal(config, model, data, *, sites=None):
     import torch
     from .engine import Engine
     from .operators.writes import GatedWriter
@@ -137,5 +209,10 @@ def live_literal(config, model, data):
     with torch.inference_mode():
         writer = GatedWriter(json.loads(payload)["controls"]).eval().requires_grad_(False)
         engine = Engine(model)
-        bound = bind(engine.tok, config["literal_order"], data)
-        return generate(engine, writer, bound)
+
+        def run(text, stages):
+            bound = bind(engine.tok, config["literal_order"], text)
+            return _generate(engine, writer, bound, stages)
+
+        return run_request("qwen.generate", engine, config, data, run,
+                           accepts=lambda v: isinstance(v, str), sites=sites)

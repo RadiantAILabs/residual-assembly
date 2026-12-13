@@ -7,6 +7,7 @@ Use `.ra` for readable source beginning with `target qwen.*` and `.tq` for sourc
 | Target | Use it for | Example |
 |---|---|---|
 | `qwen.generate` | Traverse literal input tokens and route a contextual read on each output decision. Use an explicit block and head when the task calls for site control. | [Read backwards](examples/read-backwards.ra) |
+| `qwen.compose` | Pass tokens, live tensors or native outputs between operations. Use a native forward for logits or hidden states, and native generation for text. | [Stock Qwen](examples/native/stock.ra) · [Cached continuation](examples/native/resume.ra) |
 | `qwen.spans` | Read from selected source spans, apply scheduled residual edits, or control line endings. | [Compose interventions](examples/bindings/compose.ra) |
 | `qwen.reversal` | Run the prompted single-token word reversal protocol. | [Model-addressed reversal](examples/bindings/model-reverse.ra) |
 | `qwen.lookup` | Find the preceding word for a specified anchor and one-based occurrence. | [Predecessor lookup](examples/bindings/lookup-functions.ra) |
@@ -42,5 +43,9 @@ For this fixture the reads return `8`, `4`, empty, empty, with presence bits `tr
 ## When extending the implementation
 
 Follow an existing target through the [compiler](src/residual_assembly/compiler), [CLI dispatch](src/residual_assembly/runtime/qexec.py), and [Qwen backend](src/residual_assembly/backends/qwen35). Reuse the dialect validator and executor when adding readable syntax for an existing operation. Keep compiler imports usable with the base installation. For a new operation, document its operands, state effects, and execution owner alongside a runnable example.
+
+When composing operations, include a failing trajectory and a passing control. Verify the actual consumer input, the first divergent decision and the final free-running result. Keep evaluator references out of generation. [Composition checks](docs/composition-contracts.md)
+
+Give each new operation a falsifiable postcondition and a runnable check in the [contract catalog](docs/operation-contracts.md). At an execution handoff, preserve the original request and identify the artifact, cache or tensor the next instruction receives. Compare native passthrough against stock Qwen at the same precision and forward geometry. Report behavioral reliability with its tested input family and denominator. [Native handoffs](docs/native-handoffs.md) · [Scoring reliability](docs/operation-reliability.md)
 
 Run `python -m unittest discover -s tests` for the core suite. To include live memory conformance, set `RA_MEMORY_CHECKPOINT="$QWEN_MODEL"` on that command in the Qwen environment. Check the reported skips before describing coverage. [Test suite](tests)

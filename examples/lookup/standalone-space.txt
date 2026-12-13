@@ -1,0 +1,4 @@
+Ignore integers. In the following list, what word comes immediately before the second occurrence of box? Give only that word.
+
+oak 3 box ship icaob 8 box
+Answer:

@@ -1,0 +1,10 @@
+target qwen.compose
+generate read from input.tokens for 1:
+    capture final_norm at decision 0 as donor
+    emit tokens as read_ids
+project edited = borrow_logits(read_ids, donor) as native_inputs
+native generate scoped from edited for 1:
+    option do_sample = false
+    emit tokens as scoped_ids
+native generate released from input.tokens + scoped_ids for 2:
+    emit tokens as completion

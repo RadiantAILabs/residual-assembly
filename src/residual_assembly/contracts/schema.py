@@ -1,0 +1,73 @@
+"""Small immutable records. Importing the catalog requires only the standard library."""
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Stage:
+    """A reached interpreter frame or physical hook. The binding disambiguates shared names."""
+    binding: str
+    op: str
+    original: str
+    owner: str
+    postcondition: str
+    resumption: str
+    checks: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class StageBinding:
+    binding: str
+    original: str
+    owner: str
+    resumption: str
+    checks: tuple[str, ...]
+
+    def at(self, operation_id, op, postcondition, *, owner=None, checks=None):
+        return operation_id, Stage(self.binding, op, self.original, owner or self.owner,
+                                   postcondition, self.resumption,
+                                   self.checks if checks is None else checks)
+
+
+@dataclass(frozen=True)
+class Operation:
+    id: str
+    surface: str
+    inputs: tuple[str, ...]
+    output: str
+    lowering: str
+    dispatch: str
+    constraints: str
+    effects: str
+    owner: str
+    failure: str
+    postcondition: str
+    status: str
+    checks: tuple[str, ...]
+    stages: tuple[Stage, ...] = ()
+
+    @property
+    def check_command(self):
+        """Run the witnesses for this ID from a source checkout."""
+        return f"python -m residual_assembly.contracts {self.id} --check"
+
+
+@dataclass(frozen=True)
+class Family:
+    prefix: str
+    lowering: str
+    dispatch: str
+    constraints: str
+    effects: str
+    owner: str
+    failure: str
+    status: str
+    checks: tuple[str, ...]
+
+    def op(self, name, surface, inputs, output, postcondition, **overrides):
+        """Inherit the enclosing kernel's restrictions and witnesses for fused steps."""
+        fields = dict(vars(self))
+        del fields["prefix"]
+        fields.update(overrides)
+        return Operation(f"{self.prefix}.{name}", surface,
+                         tuple(inputs.split(", ")) if inputs else (), output,
+                         postcondition=postcondition, **fields)

@@ -20,7 +20,7 @@ AttentionInterface.register(_IMPLEMENTATION, _fitted_attention)
 
 
 @contextmanager
-def addressed(engine, writer, position):
+def addressed(engine, writer, position, *, observations=None):
     """Select the fitted read on this engine's two attention modules for one decision."""
     source = torch.tensor([position])
     visited = []
@@ -29,6 +29,8 @@ def addressed(engine, writer, position):
         layer = module.layer_idx
         changed = mixture.clone()
         changed[:, -1] = writer.mix(layer, mixture[:, -1], values, source, module.num_key_value_groups)
+        if observations is not None:
+            observations.append([layer, int(source.item())])
         visited.append(layer)
         return changed
 

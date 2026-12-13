@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from residual_assembly.backends.qwen35.board_runtime import _Stages, _identity, _observing
 from residual_assembly.backends.qwen35.qwen_decimal import Cell
 from residual_assembly.compiler.counter_source import validate_program
 
@@ -17,7 +18,7 @@ def sweep(cell, digits, direction, flag):
     return result, flag
 
 
-def tick(cell, program, counters, state):
+def _tick(cell, program, counters, state):
     """Advance both counters and the one-hot instruction pointer by one clock.
 
     Instruction types and destinations are fixed by the program. Qwen supplies
@@ -71,6 +72,77 @@ def tick(cell, program, counters, state):
     return updated, [any_active(bits) for bits in incoming]
 
 
+def _words(counters):
+    return ["".join(reversed(digits)) for digits in counters]
+
+
+def _digits(words):
+    return [list(reversed(word)) for word in words]
+
+
+def _valid_words(value, widths):
+    return (isinstance(value, list) and len(value) == 2 and
+            all(isinstance(w, str) and len(w) == width and w.isascii() and w.isdigit()
+                for w, width in zip(value, widths)))
+
+
+def _one_hot(bits, size):
+    return (isinstance(bits, list) and len(bits) == size and bits.count("1") == 1
+            and all(b in ("0", "1") for b in bits))
+
+
+class _ObservedCell:
+    def __init__(self, cell, stages, pc, artifacts):
+        self.cell, self.stages, self.pc, self.artifacts = cell, stages, pc, artifacts
+        self.index = 0
+
+    def step(self, digit, direction, carry):
+        index = self.index
+        self.index += 1
+        return self.stages.call(self.pc, "cell", self.artifacts, (digit, direction, carry),
+            lambda args: self.cell.step(*args),
+            before=lambda v: (isinstance(v, tuple) and len(v) == 3 and _digit(v[0])
+                              and v[1] == direction and v[2] in ("0", "1")),
+            after=lambda v: (isinstance(v, tuple) and len(v) == 2 and _digit(v[0])
+                             and v[1] in ("0", "1")),
+            instruction=dict(op="cell", index=index, direction=direction))
+
+
+def _digit(value):
+    return isinstance(value, str) and len(value) == 1 and value in "0123456789"
+
+
+def tick(cell, program, counters, state, *, _request=None, _clock=0):
+    if not _observing():
+        return _tick(cell, program, counters, state)
+
+    words = _words(counters)
+    if not _one_hot(state, len(program)):
+        raise ValueError("Expected one active counter instruction")
+    pc = state.index("1")
+    kind, *args = program[pc]
+    artifacts = dict(clock=_clock, counters=words, state=state, program=program)
+    request = _request if _request is not None else dict(counters=words, state=state)
+    stages = _Stages("qwen.counters", request, model=getattr(cell, "model", None))
+    widths = [len(w) for w in words]
+    destinations = args[1:] if args else [pc]
+    with stages.open(pc, kind, artifacts, {"op": kind, "args": args}) as port:
+        words = stages.send(port, "before", words, lambda v: _valid_words(v, widths))
+        observed = _ObservedCell(cell, stages, pc, dict(artifacts, counters=words))
+        updated, pointer = _tick(observed, program, _digits(words), state)
+
+        def successor(value):
+            return (isinstance(value, tuple) and len(value) == 2
+                    and _valid_words(value[0], [w + 1 for w in widths])
+                    and _one_hot(value[1], len(program)) and value[1].index("1") in destinations)
+
+        result = stages.send(port, "after", (_words(updated), pointer), successor,
+                             {"operands": words, "cell_calls": observed.index})
+        if stages.changed and not successor(result):
+            raise ValueError("Projected cell output produced an invalid counter successor")
+        return _digits(result[0]), result[1]
+
+
 def execute(cell, program, a, b, cap=None):
     """Yield the initial state and each successor, including the final observed state.
 
@@ -87,17 +159,25 @@ def execute(cell, program, a, b, cap=None):
     halt_label = next(i for i, row in enumerate(program) if row[0] == "halt")
     counters = [list(reversed(a)), list(reversed(b))]
     state = ["1"] + ["0"] * (len(program) - 1)
+    request = dict(counters=[a, b], cap=cap)
     clock = 0
     while True:
-        yield {
+        row = {
             "clock": clock,
-            "counters": ["".join(reversed(digits)) for digits in counters],
+            "counters": _words(counters),
             "state": state,
             "halted": state[halt_label] == "1",
         }
+        if _observing():
+            stages = _Stages("qwen.counters", request, model=getattr(cell, "model", None))
+            pc = state.index("1")
+            op = "halt" if row["halted"] else "observe"
+            stages.call(pc, op, dict(row, program=program), row, _identity,
+                        instruction={"op": op, "instruction": program[pc]})
+        yield row
         if state[halt_label] == "1" or clock == cap:
             return
-        counters, state = tick(cell, program, counters, state)
+        counters, state = tick(cell, program, counters, state, _request=request, _clock=clock)
         clock += 1
 
 

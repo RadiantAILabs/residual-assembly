@@ -46,6 +46,9 @@ residual_assembly = ["assets/*.json", "assets/*.safetensors", "assets/operator_b
 
 [tool.setuptools.data-files]
 "share/residual-assembly/examples" = ["examples/lookup/residual-predecessor-v3.ra", "examples/lookup/direct.txt"]
+"share/residual-assembly/examples/lookup" = ["examples/lookup/standalone-space.ra", "examples/lookup/standalone-space.txt"]
+"share/residual-assembly/examples/native" = ["examples/native/*.ra", "examples/native/*.py", "examples/native/*.json", "examples/native/*.txt"]
+"share/residual-assembly/examples/handoffs" = ["examples/handoffs/*.ra", "examples/handoffs/*.py", "examples/handoffs/*.json"]
 "share/residual-assembly/examples/evidence" = [
     "examples/evidence/selected-sentences.ra",
     "examples/evidence/selected-sentences.json",
