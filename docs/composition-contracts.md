@@ -48,6 +48,8 @@ Use `search.read` with the JSON output of a direct, unread or relation-directed 
 python -m residual_assembly.contracts search.read --trace /tmp/search.json --input /tmp/reference.json
 ```
 
+Use `search.read.relation --trace` to require a declared relation in the independent reference. A directed read compares the chosen address token with the final token in the value writer's actual first body input and checks the producer and token ranges. Use `literal.retry_fitted --trace` with `--program` to check a compiled conditional copy on its actual permutation.
+
 For each `using` dependency the checker reconstructs the preceding producer's value and source text and compares them with the **facts block in the next reader's actual prompt**. A phrase occurring only in a candidate note cannot satisfy this check. It checks the chosen address, its citation in the original notes, the producer named by the return, and the delivered answer. For an intentional retry, list the expected read attempts in order. For a directed read, add the program's `relation` template to the reference read (for example, `"use of the {seal} seal"`). The checker expands it with the producer's observed value, checks the actual scorer prefix and candidate passages, recomputes the winner from the logged Yes and No scores and follows the selected address to the citation. By default all notes are eligible, including previously read notes. Supply `eligible` in candidate order if the program narrows that set. A missing scorer receipt is reported as incomplete. The comparison audits recorded scores; it does not rerun the checkpoint. Exact accepted answers suit closed-answer tasks. Open-ended implications require an independent meaning judge.
 
 ## Result and scope

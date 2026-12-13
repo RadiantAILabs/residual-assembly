@@ -32,6 +32,10 @@ _RESET = tuple(Measurement("sample", "all tags agree in all three variants of th
                for family in _TAG_FAMILIES)
 _PERMUTATIONS = "Base BF16, 16 historical and 16 fresh pair-swap and deinterleave lists; aligned prompt, RETURN LF"
 _CUES = "Base BF16, eight stage-manager packets, relation-directed final read with complete named history"
+_DIRECTED_CUES = (
+    Measurement("fixed_panel", "correct final cue source", _CUES, 8, 8),
+    Measurement("fixed_panel", "all three source addresses and the exact cue", _CUES, 7, 8),
+)
 _RECORDED = {
     "literal.return_lf": (Measurement("fixed_panel", "LF won on the first exhausted decision after the intact content",
                                      "Base BF16, 192 archived mixed-reversal, pair-swap and deinterleave lists", 192, 192),),
@@ -48,8 +52,8 @@ _RECORDED = {
                                     "host-only, caller-selected Unicode spans, synthetic character encoding", 299, 299, 2),),
     "search.read": (Measurement("sample", "exact cited color and terminated value from read then return",
                                "Base BF16, two notes and one named town per world", 4, 4, 2),
-                    Measurement("fixed_panel", "correct final cue source", _CUES, 8, 8),
-                    Measurement("fixed_panel", "all three source addresses and the exact cue", _CUES, 7, 8)),
+                    *_DIRECTED_CUES),
+    "search.read.relation": _DIRECTED_CUES,
     "residual_lookup.literal_space_reset": _RESET,
     "python.word_tags": tuple(Measurement("sample", "v3 default, all tags agree in all three variants of the world",
                                           f"Base BF16, lowercase ASCII and unsigned integers, {family}", n, 420, 3)

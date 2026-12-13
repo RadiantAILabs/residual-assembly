@@ -33,7 +33,11 @@ class QualificationTests(unittest.TestCase):
         boundary = OPERATIONS["literal.return_lf"]
         self.assertEqual(boundary.stability, "stable")
         self.assertEqual(boundary.status, "compiled")
-        self.assertEqual(OPERATIONS["literal.retry_fitted"].stability, "experimental")
+        self.assertEqual(OPERATIONS["literal.retry_fitted"].stability, "stable")
+        self.assertEqual(OPERATIONS["search.read.relation"].stability, "stable")
+        self.assertIsNone(OPERATIONS["search.read"].stability)
+        scoped = measurements("search.read.relation")
+        self.assertEqual([(r["successes"], r["trials"]) for r in scoped], [(8, 8), (7, 8)])
         self.assertEqual(OPERATIONS["literal.single_head"].stability, "experimental")
         with self.assertRaisesRegex(ValueError, "Unknown operation stability"):
             replace(boundary, stability="compiled")

@@ -141,7 +141,10 @@ LITERAL = (
       owner="Frozen Qwen attention and host-scheduled hook", stability="experimental", checks=("test_literal_policies.RetryTests",)),
     l("retry_fitted", "then fitted on mismatch", "addressed ID, primary vocabulary winner, initial cache", "one emitted token",
       "If the primary winner differs from the addressed ID, discard its fork and retry with both fitted blocks from the original input and cache. Commit one winner and its cache.",
-      owner="Host comparison of two available token IDs, Qwen model read and decode", stability="experimental", checks=("test_literal_policies.RetryTests",)),
+      owner="Host compares current winner with addressed input ID; Qwen reads and decodes, using fitted controls on retry.",
+      constraints="Qwen3.5-4B-Base literal word loop, eager BF16 CPU, complete bound source and literal copy semantics.",
+      effects="Fork the original cache for the primary. On a mismatch discard that fork and run one fitted pass. Commit one cache and one greedy token.",
+      stability="stable", checks=("test_literal_policies.RetryTests",)),
     l("release", "on source exhausted: release", "exhausted schedule", "native decisions", "Later source positions are null. Stop at LF/EOS even during the schedule or at max(12,piece_count+4).", effects="Remove fitted controls."),
 )
 

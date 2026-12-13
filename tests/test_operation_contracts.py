@@ -131,7 +131,8 @@ class InventoryTests(unittest.TestCase):
         record_names = {name.lower().replace(" ", "_") for name in record_plan.TRANSITIONS}
         self.assertEqual(ids("records"), record_names | {"input", "return_lf"})
         self.assertEqual(ids("tick"), dispatch_map("backends/qwen35/arcade.py", "operations") | {"assign"})
-        self.assertEqual(ids("search"), search_flow._OPERANDS.keys())
+        self.assertEqual({name.partition(".")[0] for name in ids("search")}, search_flow._OPERANDS.keys())
+        self.assertEqual({name for name in ids("search") if "." in name}, {"read.relation"})
         self.assertEqual({"evidence." + n for n in ids("evidence")}, set(EVIDENCE_OPERATORS))
         self.assertLessEqual({op.name for op in MEMORY_OPERATORS.values()}, OPERATIONS.keys())
         self.assertEqual({"literal." + n for n in literal_plan.ORDERS},

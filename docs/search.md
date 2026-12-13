@@ -1,5 +1,7 @@
 # Search over lettered notes
 
+The `read … by "relation"` form has a stable contract on the stock CPU BF16 Qwen3.5-4B-Base reader. The contract covers candidate scoring, address selection and delivery of the selected label to the value writer. [Scope, cost and measured outcomes](operation-stability.md#stable-relation-directed-read)
+
 `qwen.search` runs a program over lettered notes on a local Qwen3.5-4B-Base checkpoint. The caller supplies one JSON object with a nonempty `question` string, an ordered `notes` object mapping single uppercase ASCII letters to nonempty strings, and an optional string `id` for tracking the result. Each successful read binds a generated value and the label of the note Qwen selected. Later reads can use those bindings. A program can also check a claim, branch or retry, and pass selected source text to a writer. [Evidence flow and conflict handling](evidence-flow.md)
 
 ## Find the entrance cue

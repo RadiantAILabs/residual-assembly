@@ -14,6 +14,8 @@ python -m residual_assembly.contracts memory.read
 python -m residual_assembly.contracts policy.gpqa --json
 python -m residual_assembly.contracts literal --check
 python -m residual_assembly.contracts search.read --evidence
+python -m residual_assembly.contracts search.read.relation --check
+python -m residual_assembly.contracts literal.retry_fitted --evidence
 ```
 
 The first command prints each ID and its source or Python spelling. An exact ID prints its full record. A family prefix lists its members. `--json` always returns an array of full records. In Python, `residual_assembly.contracts.OPERATIONS[id]` returns an immutable record. `BINDINGS` lists the compiler entry points, examples, serialized plan formats and targets, and runtime discriminator keys. Both interfaces work with the base install. `--evidence` lists recorded measurements for the exact ID, including their endpoint and input domain. An empty list means there is no recorded measurement for that ID. [Catalog](../src/residual_assembly/contracts/__init__.py) · [Bindings](../src/residual_assembly/contracts/bindings.py)

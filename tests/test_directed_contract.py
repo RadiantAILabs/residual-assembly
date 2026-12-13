@@ -17,6 +17,11 @@ class DirectedContractTests(unittest.TestCase):
         final = dict(op="read", name="action", mode="relation", using=["seal"], eligible=list(notes),
                      selection=score, relation_key="use of green seal", selected_address="B",address="B",
                      source_text=notes["B"], value="opens the door",prompt="Request\n\nFacts in hand:\n"+fact+"\n\nNotes:\n...")
+        score["token"] = 25
+        final["generations"] = [dict(steps=[dict(input_ids=[8, 25])], prompt_sources=[
+            dict(artifact="input.tokens", producer=None, prompt_range=[0, 1]),
+            dict(artifact="address", producer="relation_scorer", prompt_range=[1, 2]),
+        ])]
         self.runlog=dict(trace=[first,final,dict(op="return",name="action",value=final["value"])],
                          value=final["value"],status="returned")
         self.ref=dict(notes=notes,reads=[dict(name="seal",using=[],address="A"),
@@ -48,3 +53,28 @@ class DirectedContractTests(unittest.TestCase):
         self.runlog["trace"][1]["selection"]["candidates"][0]["yes"] = 10**400
         report = assess(self.ref, self.runlog)
         self.assertEqual(report["first_divergence"]["boundary"], "read.scorer_margins")
+
+    def test_correct_reported_address_and_text_can_hide_a_wrong_writer_input(self):
+        writer = self.runlog["trace"][1]["generations"][0]
+        writer["steps"][0]["input_ids"][-1] = 9
+        result = assess(self.ref, self.runlog)
+        self.assertTrue(result["exact_answer"])
+        self.assertEqual(result["first_divergence"]["boundary"], "read.writer_address_token")
+        del writer["steps"]
+        self.assertEqual(assess(self.ref, self.runlog)["status"], "incomplete")
+
+    def test_scoped_trace_rejects_a_reference_without_a_relation(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from residual_assembly.contracts.trace_cli import check_trace
+
+        with TemporaryDirectory() as directory:
+            run, ref = (Path(directory)/name for name in ("run.json", "reference.json"))
+            run.write_text(json.dumps(self.runlog))
+            ref.write_text(json.dumps(self.ref))
+            self.assertEqual(check_trace("search.read.relation", run, ref, None)["status"], "satisfied")
+            del self.ref["reads"][-1]["relation"]
+            ref.write_text(json.dumps(self.ref))
+            with self.assertRaisesRegex(ValueError, "relation template"):
+                check_trace("search.read.relation", run, ref, None)

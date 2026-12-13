@@ -87,7 +87,7 @@ This binding runs one list on the CPU in BF16 with eager Qwen3.5-4B-Base attenti
 
 With `on source exhausted: return lf`, at the first decision after the scheduled pieces, the runtime supplies Qwen's LF embedding at its final normalization layer. The full vocabulary head chooses the token. If LF loses, subsequent decisions run with the interventions released. Early LF or EOS still ends the run. [Mixed reversal program](../examples/literal/mixed-reversal-return.ra)
 
-The experimental literal-copy form `using block[27].head[1] gain 1.5 then fitted on mismatch` first tries the specified attention head. If its vocabulary winner differs from the addressed input token, the program repeats that decision with the fitted writer at blocks 27 and 31, from the original prefix and cache. Each retry adds one body forward and vocabulary projection. Only the accepted pass advances the stream. This predicate requires a literal source ID. A semantic implication needs a different test. [Pair swap program](../examples/literal/pair-swap-retry.ra) · [Trace checks](composition-contracts.md)
+The stable conditional literal-copy form `using block[27].head[1] gain 1.5 then fitted on mismatch` first tries the specified attention head. If its vocabulary winner differs from the addressed input token, the program repeats that decision with the fitted writer at blocks 27 and 31, from the original prefix and cache. Each retry adds one body forward and vocabulary projection. Only the accepted pass advances the stream. This predicate requires a literal source ID. A semantic implication needs a different test. [Pair swap program](../examples/literal/pair-swap-retry.ra) · [Trace checks](composition-contracts.md)
 
 
 ## Terms used in a plan

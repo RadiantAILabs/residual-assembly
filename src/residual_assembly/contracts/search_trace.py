@@ -21,6 +21,30 @@ def _choices(values):
     return values
 
 
+def _check_value_input(audit, step, event, choice):
+    """Verify the selected address reached the value writer's actual first body input."""
+    runs = event.get("generations")
+    if not isinstance(runs, list) or len(runs) != 1 or not isinstance(runs[0], dict):
+        audit.check("read.writer_input", step, "one recorded value generation")
+        return
+    writer = runs[0]
+    steps = writer.get("steps")
+    ids = steps[0].get("input_ids") if isinstance(steps, list) and steps and isinstance(steps[0], dict) else None
+    if not isinstance(ids, list) or not ids:
+        audit.check("read.writer_input", step, "first body input token IDs")
+        return
+    address_pos = len(ids) - 1
+    owner = "read_address" if "original" in choice else "relation_scorer"
+    sources = [dict(artifact="input.tokens", producer=None, prompt_range=[0, address_pos]),
+               dict(artifact="address", producer=owner, prompt_range=[address_pos, len(ids)])]
+    audit.check("read.writer_sources", step, sources, writer.get("prompt_sources", MISSING))
+    token = choice.get("token")
+    if type(token) is int and token >= 0:
+        audit.check("read.writer_address_token", step, token, ids[address_pos])
+    else:
+        audit.check("read.writer_address_token", step, "recorded selected token ID")
+
+
 def _check_scorer(audit, step, reference, event, fields, producers, notes):
     # A host address projection may wrap the original model scorer receipt.
     choice = event.get("selection", {})
@@ -65,6 +89,7 @@ def _check_scorer(audit, step, reference, event, fields, producers, notes):
         audit.check("read.scorer_winner", step, best.get("label"), score.get("address", MISSING))
         audit.check("read.scorer_delivery", step, choice.get("address", MISSING) if "address" in choice else best.get("label"),
                     event.get("selected_address", MISSING))
+    _check_value_input(audit, step, event, choice)
 
 
 def assess(reference, run):

@@ -95,6 +95,19 @@ SEARCH = (
     s("read", 'read x = "question" [using facts] [from unread | by "key"] [for N tokens]', "notes, question, scalar facts, eligible labels", "field or empty/invalid",
       "Direct mode may emit an invalid label. Unread excludes all selected history. Relation ranks eligible note prompts. Record selected address even if its value fails parsing. A positive N bounds value generation.",
       owner="Qwen address/value read and host eligibility/field parser", checks=("test_operation_contracts.FlowTests", "test_search_runtime.SearchTests", "test_search_runtime.NativeTests")),
+    s("read.relation", 'read x = "question" [using facts] by "relation" [for N tokens]',
+      "complete question and notes, relation template, earlier named facts, eligible labels", "cited scalar field or empty/invalid",
+      "On the stock reader rank eligible notes by descending Yes-minus-No logit. Break ties in eligible order. "
+      "Pass the winning label token into the bounded value generation and bind its parsed value and source.",
+      stability="stable", dispatch="backends.qwen35.search_fields.read_field / search_native.NativeSearch.read / search_relation.score_relation",
+      constraints="Qwen3.5-4B-Base CPU BF16 native reader; complete lettered-note packet and previously bound relation operands.",
+      owner="Host renders and ranks. Frozen Qwen scores Yes/No for each candidate and generates the value.",
+      effects="One SDPA prefix prefill plus one cache-forked batch per four candidates, then a bounded value generation. "
+      "The selected address enters read history even if value parsing fails.",
+      failure="Empty pool yields empty. Invalid value yields invalid. Invalid token boundaries, context or scores raise ValueError. "
+      "A well-formed selection or value may be factually wrong.",
+      checks=("test_search_plan.SearchPlanTests", "test_search_runtime.NativeTests", "test_directed_contract.DirectedContractTests",
+              "test_search_runtime.SearchTests.test_relation_key_and_all_candidate_prompts")),
     s("check", 'check v = "claim" | input.question against ref', "claim, read or evidence set", "verdict",
       "Force Yes/No/Unknown scores per source. A tie, empty set, failed read or opposing decisive sources gives insufficient. Compatible multi-source evidence gets a joint read.",
       owner="Qwen logits and host verdict rule", checks=("test_operation_contracts.FlowTests", "test_search_evidence_ops.SearchEvidenceTests")),
