@@ -7,9 +7,10 @@ from pathlib import Path
 import torch
 
 from ...compiler import composition_plan
+from ...runtime.handoffs import operation
 from .composition_attention import capture_heads
 from .operators.operator_hooks import digest
-from .transfer_runtime import generate_ids
+from .transfer_runtime import GenerationStages, _generate_ids, run_request, token_id
 
 
 @dataclass
@@ -41,13 +42,19 @@ def _bindings(call):
     return output_name, captures, replacements, heads
 
 
-def _generate(engine, call, streams, residuals, attention, *, work=None, dtype=torch.bfloat16):
+def _generate(engine, call, streams, residuals, attention, *, work=None, dtype=torch.bfloat16, stages=None):
     prompt = []
     sources = []
     for ref in call["prompt"]:
         if isinstance(ref, dict):
             address = attention[ref["name"]]
             token, read = address.read(engine)
+            if stages:
+                effective = stages.send("prompt_argmax", -1, token, address=address, read=read,
+                                        accepts=lambda t: token_id(t, engine.head.weight.shape[0]))
+                if effective != token:
+                    read["projected_id"] = effective
+                token = effective
             ids = [token]
             source = dict(artifact=ref["name"], producer=address.origin["generation"], address=read)
         else:
@@ -57,6 +64,11 @@ def _generate(engine, call, streams, residuals, attention, *, work=None, dtype=t
         prompt.extend(ids)
         source["prompt_range"] = [start, len(prompt)]
         sources.append(source)
+    if stages:
+        width = engine.head.weight.shape[0]
+        prompt = stages.send("prompt", -1, prompt, phase="before", sources=sources,
+                             accepts=lambda ids: isinstance(ids, list) and len(ids) == len(prompt)
+                             and all(token_id(t, width) for t in ids))
     if len(prompt) + call["limit"] - 1 > engine.body.config.max_position_embeddings:
         raise ValueError(f'{call["name"]} exceeds the checkpoint context window')
 
@@ -70,17 +82,23 @@ def _generate(engine, call, streams, residuals, attention, *, work=None, dtype=t
         if not torch.isfinite(native).all():
             raise ValueError("Nonfinite final normalized prediction state")
         row = native[0]
+        if stages:
+            for binding in heads.get(step, []):
+                stages.send("capture_attention", step, attention[binding["name"]], binding=binding)
         if step in replacements:
             name = replacements[step]
             donor = residuals[name]
             row = donor.for_head(engine, row)
+            if stages:
+                row = stages.tensor("replace", step, row, donor=donor, native=native[0])
             if work is not None:
                 work["resident_residual_edges"] += 1
                 work["cuda_residual_edges"] += int(row.device.type == "cuda")
             writes.append((step, donor, native[0].detach().clone(), row.detach().clone()))
         if step in captures:
             # Retain one effective head input, including any replacement at this decision.
-            saved[step] = row.detach().clone()
+            captured = stages.tensor("capture", step, row, name=captures[step]) if stages else row
+            saved[step] = captured.detach().clone()
         return row.unsqueeze(0)
 
     def at_body(step, emitted):
@@ -88,8 +106,9 @@ def _generate(engine, call, streams, residuals, attention, *, work=None, dtype=t
             return capture_heads(engine, heads[step], call["name"], prompt, emitted, attention)
         return nullcontext()
 
-    stream = generate_ids(engine, prompt, token_limit=call["limit"], at_head=at_head,
-                          at_body=at_body if heads else None, work=work, finite_logits=dtype == torch.float16)
+    stream = _generate_ids(engine, prompt, token_limit=call["limit"], at_head=at_head,
+                           at_body=at_body if heads else None, work=work, finite_logits=dtype == torch.float16,
+                           stages=stages)
     emitted = stream["tokens"]
     if any(step >= len(emitted) for step in captures.keys() | replacements.keys() | heads.keys()):
         raise ValueError(f'{call["name"]} reached EOS before a declared binding')
@@ -106,7 +125,14 @@ def _generate(engine, call, streams, residuals, attention, *, work=None, dtype=t
             origin = attention[binding["name"]].origin
             origin["emitted_id"] = emitted[step]
             origins.append(origin)
-    streams[output_name] = (call["name"], emitted)
+    exported = emitted
+    if stages:
+        exported = stages.send("emit_tokens", len(emitted) - 1, emitted, name=output_name,
+                               accepts=lambda ids: isinstance(ids, list) and len(ids) == len(emitted)
+                               and all(token_id(t, width) for t in ids))
+        if exported != emitted:
+            stream["exported_tokens"] = exported
+    streams[output_name] = (call["name"], exported)
     replacements_trace = [
         dict(artifact=replacements[step], origin=donor.origin, decision=step,
              prediction_position=len(prompt) - 1 + step, site=composition_plan.SITE,
@@ -140,25 +166,29 @@ def _validate_binding(config, engine, precision):
 
 
 @torch.inference_mode()
-def execute(config, engine, prompt, *, execution="sequential", precision="bf16", batch_policy="exact"):
+def execute(config, engine, prompt, *, execution="sequential", precision="bf16", batch_policy="exact", sites=None):
     """Execute validated calls against one loaded text backbone, with a fresh artifact table."""
     plan = composition_plan.build(config)
 
     if batch_policy not in ("exact", "candidate"):
         raise ValueError(f"Unknown composition batch policy: {batch_policy!r}")
     dtype = _validate_binding(config, engine, precision)
-    if execution in ("batched", "shared-batched"):
-        from .composition_batch import _execute_validated
+    def run(text, stages):
+        if execution in ("batched", "shared-batched"):
+            from .composition_batch import _execute_validated
 
-        mode = "shared" if execution == "shared-batched" else execution
-        return _execute_validated(config, engine, prompt, waves=plan["schedule"]["dispatch_groups"], mode=mode,
-                                  precision=precision, batch_policy=batch_policy, dtype=dtype)
-    if execution != "sequential":
-        raise ValueError(f"Unknown composition execution mode: {execution!r}")
-    return _execute_serial_ids(config, engine, engine.encode(prompt), precision=precision, batch_policy=batch_policy)
+            mode = "shared" if execution == "shared-batched" else execution
+            return _execute_validated(config, engine, text, waves=plan["schedule"]["dispatch_groups"], mode=mode,
+                                      precision=precision, batch_policy=batch_policy, dtype=dtype, stages=stages)
+        if execution != "sequential":
+            raise ValueError(f"Unknown composition execution mode: {execution!r}")
+        return _execute_serial_ids(config, engine, engine.encode(text), precision=precision,
+                                   batch_policy=batch_policy, stages=stages)
+
+    return run_request("qwen.compose", engine, config, prompt, run, accepts=lambda v: isinstance(v, str), sites=sites)
 
 
-def _execute_serial_ids(config, engine, ids, *, precision, batch_policy):
+def _execute_serial_ids(config, engine, ids, *, precision, batch_policy, stages=None):
     """Run the reference decoder on the caller's one resolved input snapshot."""
     model = engine.body.config
     dtype = torch.float16 if precision == "fp16" else torch.bfloat16
@@ -171,8 +201,19 @@ def _execute_serial_ids(config, engine, ids, *, precision, batch_policy):
                 shared_prefix_token_positions=0, verification_body_forwards=0, verification_head_forwards=0,
                 corrected_native_rows=0, corrected_winners=0, resident_token_edges=0, cuda_token_edges=0,
                 resident_residual_edges=0, cuda_residual_edges=0, cache_forks=0, eos_control_reads=0)
-    runs = [_generate(engine, call, streams, residuals, attention, work=work, dtype=dtype)
-            for call in config["generations"]]
+    runs = []
+    if stages:
+        stages.artifacts.update(streams=streams, residuals=residuals, attention=attention)
+    for pc, call in enumerate(config["generations"]):
+        if stages:
+            artifacts = dict(stages.artifacts, generation=call["name"])
+            with operation(stages.target, pc, "generate", call, stages.request, artifacts) as port:
+                port.send("before", call)
+                lane = GenerationStages(stages.target, call, stages.request, artifacts)
+                run = _generate(engine, call, streams, residuals, attention, work=work, dtype=dtype, stages=lane)
+                runs.append(port.send("after", run))
+        else:
+            runs.append(_generate(engine, call, streams, residuals, attention, work=work, dtype=dtype))
     work["body_layer_calls"] = work["body_forwards"] * model.num_hidden_layers
     report = dict(requested="sequential", actual="sequential", precision_binding=precision, batch_policy=batch_policy,
                   device=str(engine.head.weight.device), counter_scope="decoder-owned calls; hook and extension work unmeasured",
@@ -181,10 +222,11 @@ def _execute_serial_ids(config, engine, ids, *, precision, batch_policy):
 
 
 def live_composition(config, checkpoint, prompt, *, execution="sequential", device="cpu", precision="bf16",
-                     batch_policy="exact"):
+                     batch_policy="exact", sites=None):
     from .engine import Engine
 
     engine = Engine(checkpoint, device=device, precision=precision)
-    result = execute(config, engine, prompt, execution=execution, precision=precision, batch_policy=batch_policy)
+    result = execute(config, engine, prompt, execution=execution, precision=precision, batch_policy=batch_policy,
+                     sites=sites)
     result["checkpoint"] = str(Path(checkpoint).resolve())
     return result

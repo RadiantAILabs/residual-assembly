@@ -1,10 +1,10 @@
 # ![residual assembly](docs/images/residual-assembly.png)
 
-Residual Assembly lets you program how Qwen reads its input and produces each output token. A program can use the target’s default attention head or address a block and head directly. The compiler exposes the resolved bindings in a JSON execution plan. [Language reference](docs/language.md)
+Residual Assembly lets you program how Qwen reads its input and produces each output token. A program can use the target’s default attention head or address a block and head directly. The compiler exposes the resolved bindings in a JSON execution plan. [Language reference](docs/language.md) · [Language versions and changes](CHANGELOG.md)
 
 **Residual Assembly’s two-counter executor is Turing complete** given deterministic Qwen digit operations, growable external storage, and arbitrarily many steps. Frozen Qwen computes the counter updates, zero tests, and branches. The host stores the digits and supplies the clock. [Proof and the 40-case digit check](docs/two-counter-proof.md)
 
-See the docs for the [feature reference](docs/features.md) and [.ra target bindings](docs/readable-bindings.md).
+See the [feature reference](docs/features.md), [.ra target bindings](docs/readable-bindings.md), [operation contracts](docs/operation-contracts.md) and [native Qwen handoffs](docs/native-handoffs.md).
 
 ## Find the word before the second bugle
 
@@ -115,7 +115,7 @@ ra-run sum-records.tqc --model "$QWEN_MODEL" --prompt-file examples/mixed-record
 
 For these two programs, the record backend implements selection, reversal, and arithmetic. It writes each resulting character’s token embedding into Qwen’s final residual. The decoder takes the full-vocabulary argmax. [Record backend](src/residual_assembly/backends/qwen35/record_runtime.py)
 
-[Generation walkthrough](docs/qwen35.md#program-one-output-decision) · [Passing tokens between generations](docs/generation-composition.md#reading-a-token-from-learned-attention) · [Memory, counters and tests](docs/features.md#external-latent-memory) · [Programming challenges](examples/challenges/README.md)
+[Stable and experimental operations](docs/operation-stability.md) · [Generation walkthrough](docs/qwen35.md#program-one-output-decision) · [Passing tokens between generations](docs/generation-composition.md#reading-a-token-from-learned-attention) · [Memory, counters and tests](docs/features.md#external-latent-memory) · [Programming challenges](examples/challenges/README.md)
 
 ## License
 

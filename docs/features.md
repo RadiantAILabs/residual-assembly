@@ -1,5 +1,17 @@
 # Residual Assembly feature reference
 
+Look up the operands, execution owner and postcondition for an instruction in the [operation contracts](operation-contracts.md). Use the [native handoff bindings](native-handoffs.md) to run Qwen's own forward or decoder between operations.
+
+A deployment can also register a trusted stage handler on an existing compiled program with `ra-run --handoff MODULE:FACTORY`. The handler receives the original request, the reached instruction and its live artifacts. A typed projection feeds the next step on that same run. Standard output keeps the program's result. Standard error includes the handler name and projection receipts. A handler can call a compiled native subprogram. Those calls have their own forward cost and execute outside the invoking handler's scope. Register a child handler explicitly to observe the subprogram. The following example asks Qwen to propose a claim after the search has chosen its evidence, then resumes verification with the same reader.
+
+```sh
+ra-compile examples/handoffs/check-read.ra -o /tmp/check-read.tqc
+PYTHONPATH=examples/handoffs ra-run /tmp/check-read.tqc --model "$QWEN_MODEL" \
+  --prompt-file examples/handoffs/lamp.json --handoff check_read:claim_handler
+```
+
+The [interpreter handoff guide](interpreter-handoffs.md), [generation stage guide](generation-stage-handoffs.md) and [structured stage guide](structured-handoffs.md) list the observed values, projection rules and execution owners for each target.
+
 Use the [readable .ra bindings](readable-bindings.md) to target reversal, source spans, occurrence lookup, grid scans, and record pipelines.
 
 Use this page to choose an interface in the core distribution. The declaration at the top of a program determines which instructions it can use. For the meaning of a site, value, resource, or effect, see the [language reference](language.md). For checkpoint and dependency requirements, see [installation](../README.md#install).

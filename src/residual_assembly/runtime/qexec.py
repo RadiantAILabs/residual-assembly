@@ -1,10 +1,13 @@
 """Execute a compiled TARDIS plan on the local Qwen checkpoint."""
 import argparse
 import json
+import sys
+from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from residual_assembly.compiler import load_plan
+from ..language import LANGUAGE_VERSION
 
 from .qrun import live
 
@@ -20,9 +23,14 @@ def _unique_object(pairs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--language-version", "--version", action="version",
+                        version=f"Residual Assembly language {LANGUAGE_VERSION}",
+                        help="print the supported RA language version and exit")
     parser.add_argument("plan", type=Path)
     parser.add_argument("--model", type=Path, help="Offline BF16 Qwen3.5-4B-Base checkpoint")
-    parser.add_argument("--deployment", metavar="MODULE:FACTORY", help="Semantic evidence deployment factory")
+    parser.add_argument("--deployment", metavar="MODULE:FACTORY", help="Evidence or native composition deployment factory")
+    parser.add_argument("--handoff", metavar="MODULE:FACTORY",
+                        help="Observe interpreter stages or return typed projections from a trusted handler")
     parser.add_argument("--words", nargs="+", help="Source words in input order")
     parser.add_argument("--anchor", help="Word to match in an occurrence program")
     parser.add_argument("--ordinal", type=int, help="One-based requested occurrence")
@@ -42,11 +50,21 @@ def main():
     parser.add_argument("--load-bank", type=Path, help="Load initial memory tensor for a memory plan")
     parser.add_argument("--save-bank", type=Path, help="Save final memory tensor after a memory plan")
     args = parser.parse_args()
+    scopes = ExitStack()
+    receipts = None
     try:
         config = load_plan(args.plan)
+        if args.handoff:
+            from .evidence import load_deployment
+            from .handoffs import handoffs
+
+            handler = load_deployment(args.handoff, option="--handoff")
+            name = args.handoff.rsplit(":", 1)[1]
+            receipts = scopes.enter_context(handoffs(handler, name=name))
         if args.full_policy_trace and "policy" not in config:
             parser.error("--full-policy-trace requires a policy program")
-        if (args.execution or args.device or args.precision or args.batch_policy) and "generations" not in config:
+        if (args.execution or args.device or args.precision or args.batch_policy) and not (
+                "generations" in config or "native_program" in config):
             parser.error("--execution, --device, --precision and --batch-policy apply to generation composition")
         if "evidence_program" in config:
             if (not args.prompt_file or args.model or args.counters or args.cap is not None or args.words
@@ -62,8 +80,8 @@ def main():
             port = load_deployment(args.deployment) if composed else None
             print(json.dumps(execute(config, packet, deployment=port), ensure_ascii=False, allow_nan=False))
             return
-        if args.deployment is not None:
-            parser.error("--deployment requires a semantic evidence writer plan")
+        if args.deployment is not None and "native_program" not in config:
+            parser.error("--deployment requires a semantic evidence writer or native composition plan")
         if "policy" in config:
             if (not args.prompt_file or args.counters or args.cap is not None or args.words
                     or args.anchor is not None or args.ordinal is not None or args.cache_trace
@@ -136,6 +154,17 @@ def main():
                 parser.error("Search input must be a JSON object")
             from ..backends.qwen35.search import live_search
             result = live_search(config, args.model, packet)
+        elif "native_program" in config:
+            if not args.prompt_file or args.words:
+                parser.error("Native generation composition takes --prompt-file")
+            if args.execution not in (None, "sequential") or args.batch_policy is not None:
+                parser.error("Native handoffs execute in source order and take no RA batch policy")
+            from .evidence import load_deployment
+            from .native_program import live as run_native
+
+            result = run_native(config, args.model, args.prompt_file.read_bytes(), device=args.device or "cpu",
+                                precision=args.precision or "bf16",
+                                deployment=load_deployment(args.deployment) if args.deployment else None)
         elif "generations" in config:
             if not args.prompt_file or args.words:
                 parser.error("Generation composition takes literal input in --prompt-file")
@@ -180,6 +209,10 @@ def main():
         print(json.dumps(result))
     except (ValueError, OSError) as error:
         parser.error(str(error))
+    finally:
+        scopes.close()
+        if receipts is not None:
+            print(json.dumps({"handoff": args.handoff, "projections": receipts}), file=sys.stderr)
 
 
 if __name__ == "__main__":

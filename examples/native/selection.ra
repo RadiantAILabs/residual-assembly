@@ -1,0 +1,7 @@
+target qwen.compose
+native generate first from input.native for 2:
+    option return_dict_in_generate = true
+    emit output as response
+project next_prompt = select_ids(input.request, input.native, response) as native_inputs
+native generate second from next_prompt for 1:
+    emit tokens as completion

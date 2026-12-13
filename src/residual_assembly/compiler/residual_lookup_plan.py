@@ -22,12 +22,17 @@ LOOP_END = (
     "on source exhausted: release",
 )
 OPERANDS = dict(residual_lookup="ordered_identity", block=0, gain=0.5, limit=16)
+SPACE_RESET = "literal_space_reset"
+RESET_INSTRUCTION = "reset on standalone space"
 ATTENTION_BLOCKS = (3, 7, 11, 15, 19, 23, 27)
 
 
 def parse(source):
     lines = [line.partition("#")[0].expandtabs(4).rstrip() for line in source.splitlines()]
     lines = [line for line in lines if line]
+    reset = lines[3:4] == [RESET_INSTRUCTION]
+    if reset:
+        del lines[3]
     if len(lines) != 11 or tuple(lines[:6]) != PRELUDE or tuple(lines[8:10]) != LOOP_END:
         raise ValueError("Expected binding, ordered selection, a greedy piece loop and release")
     read = re.fullmatch(r"    read contextual residual after block (\d+) from original request", lines[6])
@@ -36,14 +41,17 @@ def parse(source):
     if not (read and mix and stop):
         raise ValueError("Expected a block read, normalized mix gain and bounded LF/EOS stop")
     config = dict(residual_lookup="ordered_identity", block=int(read[1]), gain=float(mix[1]), limit=int(stop[1]))
+    if reset:
+        config["word_boundary"] = SPACE_RESET
     build(config)
     return config
 
 
 def build(config):
-    if (config != OPERANDS or type(config["block"]) is not int or type(config["limit"]) is not int):
+    if (config not in (OPERANDS, dict(OPERANDS, word_boundary=SPACE_RESET))
+            or type(config["block"]) is not int or type(config["limit"]) is not int):
         raise ValueError("Invalid operands for the frozen residual lookup")
-    return {
+    plan = {
         "format": "tardis.qwen-plan/1",
         "target": TARGET,
         "deployment_sha256": "1000e306e12746cee9faef5d641d20c195f06d808850ca3dc2dbc43776e061da",
@@ -63,3 +71,9 @@ def build(config):
         "stop": "first decoded LF, tokenizer EOS or decision limit",
         "assets_sha256": ASSETS.copy(),
     }
+    if "word_boundary" in config:
+        plan["base_deployment_sha256"] = plan.pop("deployment_sha256")
+        plan["source"]["word_boundary"] = (
+            "exact equality to the checkpoint embedding of ASCII space: mark outside and reset next lexical start"
+        )
+    return plan

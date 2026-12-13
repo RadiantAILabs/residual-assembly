@@ -1,0 +1,7 @@
+target qwen.compose
+project prompts = last_scalar_inputs(input.request) as native_inputs
+native forward verify from prompts:
+    with sites donated_rows(input.request)
+    option use_cache = false
+    emit output as scores
+project donors = verified_rows(input.request, scores) as artifact

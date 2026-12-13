@@ -1,0 +1,27 @@
+target qwen.compose
+native forward probe from input.native:
+    option output_hidden_states = true
+    option use_cache = false
+    emit output as observed
+project hidden = last_hidden(observed) as artifact
+project donor = select_row(input.request, hidden) as artifact
+native generate draft from input.native for 2:
+    option do_sample = false
+    option return_dict_in_generate = true
+    emit output as prior
+    emit tokens as draft_ids
+resume next_input from input.native after prior
+native forward scoped from draft_ids:
+    with sites borrow(donor)
+    option use_cache = false
+    emit output as scored
+project chosen = best_id(scored) as tokens
+generate read from chosen for 1:
+    emit tokens as read_ids
+native generate finish from next_input for 1:
+    option do_sample = false
+    emit tokens as continued
+native forward final from read_ids + continued:
+    option use_cache = true
+    emit output as result
+    emit cache as final_cache

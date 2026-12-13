@@ -3,9 +3,11 @@
 from hashlib import sha256
 from importlib.resources import files
 import json
+import sys
 
+from ...runtime.handoffs import handoffs_enabled
 from ...operators.evidence_handoff import selected_sentence_handoff
-from .search_claim import LABELS, evidence_prompt, read_claim
+from .search_claim import LABELS, classify_scores, evidence_prompt, read_claim
 from .search_prompts import decode
 
 
@@ -85,12 +87,38 @@ def _source_texts(evidence):
     return texts
 
 
+def _claim_scores(value):
+    return (isinstance(value, dict) and value.keys() == LABELS.keys()
+            and all(type(score) in (int, float) and abs(score) <= sys.float_info.max
+                    for score in value.values()))
+
+
+def _read_evidence(native, claim, texts, indices, evidence, *, joint=False):
+    selected = [texts[index] for index in indices]
+    if not handoffs_enabled():
+        return read_claim(native.engine, claim, selected)
+    from .search_relation import reader_operation
+
+    request = {"claim": claim, "evidence": evidence}
+    artifacts = dict(evidence=evidence, source_indices=tuple(indices), joint=joint)
+    with reader_operation("claim_scores", request, native.engine, artifacts) as port:
+        effective_claim = port.send("before", claim, accepts=lambda text: isinstance(text, str) and bool(text.strip()))
+        read = read_claim(native.engine, effective_claim, selected)
+        measured = read["scores"]
+        scores = port.send("after", dict(measured), accepts=_claim_scores, details=read)
+        if scores != measured:
+            label = classify_scores(scores)
+            return dict(read, measured_scores=measured, scores=dict(scores), selected_label=label,
+                        selected_token_id=read["label_ids"].get(label), value=LABELS.get(label, "insufficient"))
+        return read
+
+
 def check_claim(native, claim, evidence):
     """Judge each source and, for compatible sources, their combined evidence."""
     texts = _source_texts(evidence)
     reads = []
-    for index, text in enumerate(texts):
-        read = read_claim(native.engine, claim, [text])
+    for index in range(len(texts)):
+        read = _read_evidence(native, claim, texts, [index], evidence)
         reads.append(dict(source_indices=[index], **read))
 
     states = {read["value"] for read in reads}
@@ -102,7 +130,7 @@ def check_claim(native, claim, evidence):
     elif len(texts) == 1:
         value, reason = reads[0]["value"], "single_source"
     else:
-        joint = read_claim(native.engine, claim, texts)
+        joint = _read_evidence(native, claim, texts, range(len(texts)), evidence, joint=True)
         reads.append(dict(source_indices=list(range(len(texts))), **joint))
         value, reason = joint["value"], "joint_read"
         if decisive and value != "insufficient" and value not in decisive:

@@ -84,6 +84,47 @@ def payload(prompt):
 
 
 class SearchEvidenceTests(unittest.TestCase):
+    def test_claim_handoff_controls_the_reached_joint_read(self):
+        from residual_assembly.runtime.handoffs import Projection, handoffs, operation
+
+        packet = data()
+        native = setup_engine([(2, 1, 3)] * 3)
+        evidence = collect_evidence(native, packet, [(read(packet, name, ""), False) for name in ("A", "Z")])
+        reached = []
+        def apply(edge):
+            if edge.frame.op != "claim_scores":
+                return
+            self.assertIs(edge.frame.request, packet)
+            self.assertIs(edge.frame.engine, native.engine)
+            self.assertEqual(edge.frame.pc, 7)
+            self.assertIs(edge.frame.artifacts["evidence"], evidence)
+            if edge.phase == "before":
+                reached.append(edge.frame.artifacts["source_indices"])
+                if edge.frame.artifacts["joint"]:
+                    return Projection("Read both sources together.")
+            if edge.phase == "after" and edge.frame.artifacts["joint"]:
+                return Projection(dict(Yes=6, No=0, Unknown=1))
+
+        with handoffs(apply, name="reconsider") as receipts:
+            with operation("qwen.search", 7, "check_claim", {"op": "check"}, packet, {}):
+                result = check_claim(native, "Check the request.", evidence)
+        self.assertEqual(reached, [(0,), (1,), (0, 1)])
+        self.assertEqual([item["phase"] for item in receipts], ["before", "after"])
+        self.assertEqual(result["value"], "supported")
+        self.assertEqual(result["reads"][-1]["measured_scores"], dict(Yes=2., No=1., Unknown=3.))
+        self.assertEqual(payload(native.engine.inputs[-1])["claim"], "Read both sources together.")
+        self.assertEqual(len(native.engine.inputs), 3)
+
+        for bad in ({"Yes": 1}, {"Yes": True, "No": 0, "Unknown": 1},
+                    {"Yes": float("nan"), "No": 1, "Unknown": 2}, {"Yes": 10 ** 1000, "No": 1, "Unknown": 2}):
+            native = setup_engine([(2, 1, 3)])
+            def invalid(edge):
+                if edge.phase == "after" and edge.frame.op == "claim_scores":
+                    return Projection(bad)
+            with self.subTest(bad=bad), handoffs(invalid, name="invalid"), self.assertRaisesRegex(ValueError, "Invalid projection"):
+                check_claim(native, "Check the request.", evidence)
+            self.assertEqual(len(native.engine.inputs), 1)
+
     def test_collection_provenance_order_duplicates_and_replay(self):
         p = data()
         native = setup_engine()

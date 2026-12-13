@@ -93,3 +93,11 @@ def operands(anchors, ordinals):
     width = max(map(len, anchors))
     encoded = torch.tensor([list(a.encode()) + [0] * (width - len(a)) for a in anchors])
     return encoded, torch.as_tensor(ordinals)
+
+
+def newline_token(engine):
+    """Return the single source embedding ID used for a model-emitted LF boundary."""
+    ids = engine.encode("\n")
+    if len(ids) != 1:
+        raise ValueError("RETURN LF requires one token for a newline")
+    return ids[0]

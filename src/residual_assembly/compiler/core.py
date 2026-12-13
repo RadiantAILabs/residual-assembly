@@ -110,7 +110,7 @@ def build_plan(config):
         return generation_plan.build(config)
     if "residual_lookup" in config:
         return residual_lookup_plan.build(config)
-    if "generations" in config:
+    if "generations" in config or "native_program" in config:
         return composition_plan.build(config)
     if "literal_order" in config:
         return literal_plan.build(config)
@@ -177,13 +177,13 @@ def load_plan(path):
     if isinstance(plan, dict) and plan.get("target") == composition_plan.TARGET:
         config = plan.get("operands")
         expected = composition_plan.build(config)
-        if plan.get("format") == "ra.composition/1":
+        if expected["format"] == "ra.composition/2" and plan.get("format") == "ra.composition/1":
             schedule = expected.pop("schedule")
             expected.pop("precision_bindings")
             if not any(node["requires"] for node in schedule["nodes"]):
                 raise ValueError("Expected a handoff in a v1 generation composition")
             expected["format"] = "ra.composition/1"
-        elif (plan.get("format") == "ra.composition/2" and isinstance(plan.get("schedule"), dict)
+        elif (expected["format"] == plan.get("format") == "ra.composition/2" and isinstance(plan.get("schedule"), dict)
               and "proper_prefix_forks" not in plan["schedule"]):
             # R2 v2 files lack this derived hint. Compare every original field.
             expected["schedule"].pop("proper_prefix_forks", None)

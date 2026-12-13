@@ -1,0 +1,7 @@
+target qwen.compose
+project prompt = retrieval_inputs(input.request) as native_inputs
+native forward locate from prompt:
+    option use_cache = false
+    option logits_to_keep = 1
+    emit output as scores
+project address = eligible_label(input.request, scores) as artifact

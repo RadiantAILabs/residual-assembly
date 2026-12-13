@@ -1,0 +1,9 @@
+target qwen.generate
+source = input.word_spans.permuted(pair_swap)
+prompt = aligned(input)
+
+for each output token:
+    value = read(source.next()) using block[27].head[1] gain 1.5 then fitted on mismatch
+    emit greedy using value
+
+on source exhausted: return lf

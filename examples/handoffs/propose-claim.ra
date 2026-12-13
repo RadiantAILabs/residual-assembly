@@ -1,0 +1,8 @@
+target qwen.compose
+project packet = original_request(input.request) as artifact
+project cited = selected_evidence(input.request) as artifact
+project prompt = claim_inputs(packet, cited) as native_inputs
+native generate proposal from prompt for 12:
+    option do_sample = false
+    emit tokens as words
+project claim = claim_text(words) as artifact

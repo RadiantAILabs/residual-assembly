@@ -1,15 +1,22 @@
 """Released question-preserving scalar and joint jobs with typed donor routing."""
 import json
 import sys
+from copy import deepcopy
+from dataclasses import asdict
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 import torch
 
+from ....runtime.handoffs import operation
+from . import intercepted
 from .environment import BOUND, LANES, MODEL, QUOTE, ZERO_COST, key, read, same, sha
+from .joint import DonorOrigin, FieldDonor, valid_donors
 
 sys.path.insert(0, str(BOUND))
 import receiver
 from delivery import meter
+same(Path(receiver.__file__).resolve(), BOUND / "receiver.py", "joint receiver release")
 w = receiver.writer
 c = w.candidate
 same(Path(c.__file__).resolve(), QUOTE / "candidate.py", "writer release")
@@ -80,6 +87,7 @@ def run(data, reconcile, calls):
     roles = [row["role"] for row in refs]
     audit = dict(quotes={role: [] for role in roles}, fields={})
     raw_bytes = {}
+    origins = {}
     methods = ["candidate.run", "candidate.quote_job", "writer.reconciliation", "residual_assembly.operators.evidence_field.verify_field_donor"]
 
     def counter():
@@ -114,13 +122,14 @@ def run(data, reconcile, calls):
         def field(self, model, tokenizer, job):
             role = job[2]
             audit["fields"][role] = job_record(tok, job)
-            (stream, payload), _ = scalar("field", job, True)
+            (stream, payload), origins[role] = scalar("field", job, True)
             raw_bytes[role] = payload
             # c.run only stages vectors. Authenticate bytes and materialize the
             # selected producer after the field decision, before the receiver.
             return stream, None
 
     result, vectors, joint = c.run(None, tok, q, refs, ReadPort())
+    same(result["roles"], roles, "ordered scalar roles")
     raw_fields = result["fields"].copy()
     decisions = {}
     chosen_bytes = {}
@@ -148,7 +157,7 @@ def run(data, reconcile, calls):
             job = c.quote_job(q["question"], q["document"], refs, index, refs[index]["ranges"][k])
             # Scalar quote archives contain the first-state hash but not its
             # bytes. Only the original full quote job can materialize that state.
-            capture, _ = scalar("quote_capture", job, True)
+            capture, origins[role] = scalar("quote_capture", job, True)
             stream = None
             try:
                 stream, payload = capture
@@ -194,7 +203,49 @@ def run(data, reconcile, calls):
             streams = c.receive(model, tok, joint, result, vectors, q["doc_id"])
         return dict(streams={lane: streams[lane] for lane in LANES[:2]},
                     filler_token_ids=[streams[lane]["token_ids"] for lane in LANES[2:]])
-    value, origin = calls.run("joint", description, receive, counter)
+    if not intercepted():
+        value, origin = calls.run("joint", description, receive, counter)
+    else:
+        scope = key([q, refs])
+        request_digest = key(q)
+        issued = []
+        for role in roles:
+            decision = decisions[role]
+            donor = decision["donor"]
+            origin = DonorOrigin(role, decision["value"], donor["kind"], donor["index"], request_digest,
+                                 origins[role]["identity"], origins[role]["sha256"],
+                                 donor["state_sha256"], donor["first_token_id"])
+            issued.append(FieldDonor(origin, vectors["reconciled", role]))
+        issued = tuple(issued)
+        artifacts = dict(roles=tuple(roles), joint=deepcopy(joint), ordered_spans=deepcopy(refs),
+                         decisions=deepcopy(decisions), jobs=deepcopy(audit))
+        if calls.replay:
+            # A cached joint records a completed call. There is no receiver model here.
+            with operation("qwen.evidence", 4, "joint_replay", {"op": "evidence.receive"}, q, artifacts) as port:
+                port.send("before", issued, details=dict(cache="immutable", engine=None))
+                same(key([q, refs]), scope, "original joint request and ordered spans")
+                value, origin = calls.run("joint", description, receive, counter)
+                port.send("after", deepcopy(value), details=deepcopy(origin))
+        else:
+            model = calls.body[0]
+            engine = SimpleNamespace(model=model, body=model.model, tok=tok, head=model.get_output_embeddings())
+            artifacts.update(engine=engine, cache="bypassed")
+            with operation("qwen.evidence", 4, "joint_receiver", {"op": "evidence.receive"}, q, artifacts) as port:
+                def route():
+                    rows = port.send("before", issued, details=artifacts, accepts=lambda rows: valid_donors(rows, issued))
+                    same(key([q, refs]), scope, "original joint request and ordered spans")
+                    # Even a pure observer has borrowed mutable tensor storage.
+                    if not valid_donors(rows, issued):
+                        raise ValueError("receiver donor differs from the authenticated native state")
+                    for row in rows:
+                        vectors["reconciled", row.origin.role] = row.state
+
+                _, before = calls.run_live("joint_handoff", description, model, route)
+                value, origin = calls.run_live("joint", description, model, receive)
+                _, after = calls.run_live("joint_observation", description, model,
+                                          lambda: port.send("after", value, details=origin))
+            writer["joint_execution"] = dict(cache="bypassed", donors=[asdict(row.origin) for row in issued],
+                                             calls=[before, origin, after])
     methods.extend(["writer.receipt_receiver.receive" if origin["origin"]=="live" else "authenticated joint cache",
                     "writer.job_check", "cursor.second_slot"])
     same(value["filler_token_ids"], [value["streams"]["zero"]["token_ids"]]*3, "numerical filler lanes")

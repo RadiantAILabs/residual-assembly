@@ -1,0 +1,11 @@
+target qwen.compose
+native generate draft from input.native for 3:
+    emit tokens as draft_ids
+generate read from input.tokens + draft_ids for 1:
+    emit tokens as read_ids
+    capture final_norm at decision 0 as donor
+generate write from input.tokens for 1:
+    replace final_norm at decision 0 from donor
+    emit tokens as written
+native generate finish from input.tokens + written for 2:
+    emit tokens as completion

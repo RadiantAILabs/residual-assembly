@@ -77,11 +77,15 @@ def verify_deployment(weights):
     return base
 
 class NativeCalls:
-    def __init__(self, config):
+    def __init__(self, config, *, native_writer=False):
         self.root = Path(config["cache"])
         self.index = config.get("historical", {})
         self.replay = config.get("replay", False)
         self.calls = []
+        self.branch = None
+        if native_writer and not self.replay:
+            import torch
+            self.branch = dict(provider="native_writer", threads=torch.get_num_threads())
 
     @cached_property
     def body(self):
@@ -91,20 +95,54 @@ class NativeCalls:
             raise MemoryError("insufficient model headroom")
         from unittest.mock import patch
         import worker
+        same(Path(worker.__file__).resolve(), experiment / "worker.py", "model loader release")
         # The old loader journals to its own output directory. The enclosing
         # stage owns the new journal and tracks load time and RSS.
         with patch.object(worker, "journal", lambda *args, **kwargs: None):
             return worker.load_body()
 
+    def run_live(self, kind, job, model, run):
+        """A synchronous native branch never reads or populates an immutable joint job."""
+        if self.replay:
+            raise RuntimeError("immutable replay requested live receiver work")
+        import torch
+        cost = ZERO_COST.copy()
+        started = time.monotonic()
+
+        def count_body(module, args, kwargs):
+            ids = args[0] if args else kwargs.get("input_ids")
+            embeds = kwargs.get("inputs_embeds")
+            cost["body_forwards"] += 1
+            if ids is not None:
+                cost["processed_token_positions"] += ids.numel()
+            elif embeds is not None:
+                cost["processed_token_positions"] += embeds.shape[0] * embeds.shape[1]
+
+        with model.model.register_forward_pre_hook(count_body, with_kwargs=True):
+            value = run()
+        receipt = dict(kind=kind, identity=key([BASE_FREEZE, self.branch, kind, job]), origin="live",
+                       cache="bypassed", threads=torch.get_num_threads(),
+                       cost=cost, seconds=time.monotonic()-started)
+        self.calls.append(receipt)
+        return value, receipt
+
     def run(self, kind, job, generate, counter):
         identity = key([BASE_FREEZE, kind, job])
         rel = f"{kind}/{identity}.json"
         path = self.root / rel
-        if not self.replay:
+        read_only = self.replay
+        if self.branch:
+            # Existing numerical jobs are immutable inputs to the native branch.
+            # A cold scalar from the caller's thread pool has its own cache key.
+            read_only = rel in self.index or path.is_file()
+            if not read_only:
+                identity = key([BASE_FREEZE, self.branch, kind, job])
+                path = self.root / "native-writer" / kind / f"{identity}.json"
+        if not read_only:
             path.parent.mkdir(parents=True, exist_ok=True)
         started = time.monotonic()
-        with (path.with_suffix(".lock").open("ab") if not self.replay else open(os.devnull, "rb")) as lock:
-            if not self.replay:
+        with (path.with_suffix(".lock").open("ab") if not read_only else open(os.devnull, "rb")) as lock:
+            if not read_only:
                 fcntl.flock(lock, fcntl.LOCK_EX)
             cost = ZERO_COST.copy()
             if rel in self.index:
@@ -116,7 +154,7 @@ class NativeCalls:
                 selected = path
                 origin = "candidate cache"
             else:
-                if self.replay:
+                if read_only:
                     raise ValueError("missing exact native job " + rel)
                 before = counter()
                 data = generate()

@@ -1,0 +1,4 @@
+target qwen.compose
+native generate answer from input.native for native:
+    emit output as response
+    emit tokens as completion

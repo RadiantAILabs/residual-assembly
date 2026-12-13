@@ -1,0 +1,8 @@
+target qwen.compose
+native generate prefix from input.native for 3:
+    option use_cache = true
+    option return_dict_in_generate = true
+    emit output as raw
+resume next_inputs from input.native after raw
+native generate continuation from next_inputs for 2:
+    emit tokens as ids

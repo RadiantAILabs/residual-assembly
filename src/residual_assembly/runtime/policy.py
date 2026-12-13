@@ -9,6 +9,8 @@ import math
 import os
 from typing import Callable
 
+from .handoffs import operation
+
 
 POLICIES = frozenset({"ruler", "longmem", "longbench", "mmlu", "gpqa", "livecode"})
 TYPES = frozenset({"json", "text", "bool", "int", "number"})
@@ -76,25 +78,42 @@ def execute(config, packet, model=None, full_trace=False):
     ports = ports_for(config["policy"]) if plan["ports"] else {}
     token = _MODEL.set(model)
     try:
-        for step in config["steps"]:
-            if "return" in step:
-                guard = step.get("if", step.get("unless"))
-                taken = guard is None or values[guard] == ("if" in step)
-                trace.append({**step, "taken": taken})
-                if taken:
-                    return {"value": values[step["return"]], "trace": trace}
-                continue
-            op = step["call"]
-            args = [values[arg] for arg in step["args"]]
-            if op == "select":
-                value = args[1] if args[0] else args[2]
-            else:
-                port = ports[op]
-                value = port.run(*deepcopy(args))
-                if not accepts(port.output, value):
-                    raise ValueError(f"Port {op} returned a value outside its {port.output} contract")
-            values[step["let"]] = value
-            trace.append({**step, **trace_value(value, full_trace)})
+        types = dict(inputs)
+        for pc, step in enumerate(config["steps"]):
+            op = step.get("call", "return")
+            with operation("qwen.policy", pc, op, dict(step, policy=config["policy"]), packet, values) as port:
+                if "return" in step:
+                    guard = step.get("if", step.get("unless"))
+                    flag = port.send("before", values[guard] if guard else None,
+                                     accepts=(lambda v: type(v) is bool) if guard else None)
+                    taken = guard is None or flag == ("if" in step)
+                    trace.append({**step, "taken": taken})
+                    value = port.send("after", values[step["return"]], details={"taken": taken},
+                                      accepts=(lambda v: accepts(plan["result"], v)) if taken else None)
+                    if taken:
+                        return {"value": value, "trace": trace}
+                    continue
+                args = tuple(values[key] for key in step["args"])
+                kinds = tuple(types[key] for key in step["args"])
+
+                def signature(items):
+                    return (isinstance(items, (list, tuple)) and len(items) == len(kinds)
+                            and all(accepts(kind, item) for kind, item in zip(kinds, items)))
+
+                args = port.send("before", args, accepts=signature)
+                if op == "select":
+                    kind = kinds[1]
+                    value = args[1] if args[0] else args[2]
+                else:
+                    binding = ports[op]
+                    kind = binding.output
+                    value = binding.run(*deepcopy(args))
+                    if not accepts(kind, value):
+                        raise ValueError(f"Port {op} returned a value outside its {kind} contract")
+                types[step["let"]] = kind
+                values[step["let"]] = port.send("after", value, details={"args": args},
+                                                 accepts=lambda v: accepts(kind, v))
+                trace.append({**step, **trace_value(values[step["let"]], full_trace)})
     finally:
         _MODEL.reset(token)
     raise ValueError("Policy ended without returning")
