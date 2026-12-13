@@ -1,4 +1,6 @@
-"""Offline contract for ordered direct/unread search and return programs."""
+"""Offline contract for ordered direct, unread and relation-directed search."""
+import sys
+
 from .trajectory import MISSING, Trajectory
 
 
@@ -17,6 +19,52 @@ def _choices(values):
     if not isinstance(values, list) or not values or any(not isinstance(v, str) or not v for v in values):
         raise ValueError("Supply a nonempty list of independently accepted string values")
     return values
+
+
+def _check_scorer(audit, step, reference, event, fields, producers, notes):
+    # A host address projection may wrap the original model scorer receipt.
+    choice = event.get("selection", {})
+    score = choice.get("original", choice) if isinstance(choice, dict) else None
+    template = reference.get("relation")
+    if not template or not isinstance(score, dict) or not isinstance(score.get("prefix"), str):
+        audit.check("read.scorer_input", step, "reference relation and native scorer receipt")
+        return
+    names = reference["using"]
+    if len(fields) != len(names):
+        audit.check("read.scorer_input", step, "all named scorer operands")
+        return
+    try:
+        target = template.format_map({name: producers[name]["value"] for name in names})
+    except KeyError as error:
+        raise ValueError(f"Relation template names an undeclared input {error}") from error
+    held = "\n".join("- " + field for field in fields) or "(none)"
+    tail = "\n\nEvidence already in hand:\n" + held + "\n\nRetrieval target: " + target + "\n\n"
+    audit.check("read.scorer_target", step, target, event.get("relation_key", MISSING))
+    audit.check("read.scorer_input", step, True, score["prefix"].endswith(tail))
+    labels = reference.get("eligible", list(notes))
+    audit.check("read.scorer_eligible", step, labels, event.get("eligible", MISSING))
+    suffixes = score.get("suffixes")
+    if isinstance(suffixes, list) and all(isinstance(s, str) for s in suffixes):
+        observed = [s.partition("\nDoes this candidate supply")[0] for s in suffixes]
+        audit.check("read.scorer_passages", step, ["Candidate: " + notes[name] for name in labels], observed)
+    else:
+        audit.check("read.scorer_passages", step, labels)
+    candidates = score.get("candidates")
+    if not isinstance(candidates, list) or not candidates or any(not isinstance(row, dict) for row in candidates):
+        audit.check("read.scorer_rows", step, labels)
+        return
+    audit.check("read.scorer_rows", step, labels, [row.get("label") for row in candidates])
+    def finite(value):
+        return type(value) in (float, int) and -sys.float_info.max <= value <= sys.float_info.max
+
+    valid = all(all(finite(row.get(key)) for key in ("yes", "no", "margin"))
+                and row["margin"] == row["yes"] - row["no"] for row in candidates)
+    audit.check("read.scorer_margins", step, True, valid)
+    if valid:
+        best = max(candidates, key=lambda row: row["margin"])
+        audit.check("read.scorer_winner", step, best.get("label"), score.get("address", MISSING))
+        audit.check("read.scorer_delivery", step, choice.get("address", MISSING) if "address" in choice else best.get("label"),
+                    event.get("selected_address", MISSING))
 
 
 def assess(reference, run):
@@ -60,7 +108,11 @@ def assess(reference, run):
                 audit.check("read.received_facts", count, "\n".join(fields), _facts(event.get("prompt")))
             else:
                 audit.check("read.received_facts", count, "all named producer values and citations")
-            if event.get("mode") not in ("direct", "unread"):
+            if "relation" in stage:
+                audit.check("read.mode", count, "relation", event.get("mode", MISSING))
+            if event.get("mode") == "relation":
+                _check_scorer(audit, count, stage, event, fields, producers, notes)
+            elif event.get("mode") not in ("direct", "unread"):
                 audit.check("read.scorer_input", count, "independent scorer prompt and evidence")
             audit.check("read.selection", count, stage["address"], event.get("selected_address", MISSING))
             audit.check("read.address", count, stage["address"], event.get("address", MISSING))

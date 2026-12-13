@@ -20,3 +20,10 @@ class QualificationTests(unittest.TestCase):
         self.assertGreater(host["pointwise_95_lower"], .99)
         self.assertLess(host["simultaneous_95_lower"], .99)
         self.assertLess(measurements("search.read")[0]["pointwise_95_lower"], .5)
+
+    def test_fixed_panels_separate_final_selection_from_the_full_chain(self):
+        result, = measurements("literal.return_lf")
+        self.assertEqual(result["method"], "fixed_panel")
+        self.assertNotIn("pointwise_95_lower", result)
+        search = [r for r in measurements("search.read") if r["method"] == "fixed_panel"]
+        self.assertEqual([(r["successes"], r["trials"]) for r in search], [(8, 8), (7, 8)])

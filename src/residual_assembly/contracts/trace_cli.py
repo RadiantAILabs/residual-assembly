@@ -22,9 +22,15 @@ def load_tokenizer(checkpoint):
     return tokenizer, eos
 
 
-def check_trace(operation, path, reference, checkpoint):
+def check_trace(operation, path, reference, checkpoint, program=None):
     run = json.loads(path.read_text())
+    config = None
+    if program is not None:
+        from ..compiler import compile_program, load_plan
+        config = load_plan(program) if program.suffix == ".tqc" else compile_program(program)
     if operation == "search.read":
+        if config is not None:
+            raise ValueError("A search trace uses its independent reference JSON")
         if checkpoint is not None:
             raise ValueError("The recorded search text can be checked without a checkpoint")
         return search_trace.assess(json.loads(reference.read_text()), run)
@@ -33,4 +39,4 @@ def check_trace(operation, path, reference, checkpoint):
     if checkpoint is None:
         raise ValueError("Supply --checkpoint for an independent tokenizer and EOS configuration")
     tokenizer, eos = load_tokenizer(checkpoint)
-    return literal_trace.assess(operation.split(".")[1], reference.read_bytes().decode(), run, tokenizer, eos_ids=eos)
+    return literal_trace.assess(operation.split(".")[1], reference.read_bytes().decode(), run, tokenizer, eos_ids=eos, config=config)

@@ -130,6 +130,15 @@ LITERAL = (
     l("aligned", "prompt = aligned(input)", "raw text, permutation", "prompt and offsets", "Embed exact data bytes in the order-specific worked prompt, and locate each word's original character range in tokenizer offsets."),
     l("read", "read(source.next()) using fitted", "piece position, fitted controls", "edited Qwen activations", "Apply addressed mixture gains and pre-sigmoid gate offsets at blocks 27 and 31 for the scheduled decision.", owner="Fitted GatedWriter with Qwen V/gates", effects="Intervene on current decision."),
     l("emit", "emit greedy using value", "edited logits", "token ID", "Append unrestricted vocabulary winner, recording addressed and emitted IDs separately.", owner="Qwen decoder", effects="Advance cache and token history."),
+    l("return_lf", "on source exhausted: return lf", "exhausted schedule, LF embedding", "one greedy boundary decision",
+      "Once at exhaustion, supply the checkpoint's LF embedding to the final norm. Run the unrestricted head and normal decoder stop rule. A miss releases later decisions.",
+      owner="Tensor write, Qwen final norm and vocabulary head", checks=("test_literal_policies.ReturnTests",)),
+    l("single_head", "read(source.next()) using block[27].head[1] gain 1.5", "source piece, contextual V", "single-head proposal",
+      "At the chosen source route L27H1's contextual value into that head and scale its gated output by 1.5 before projection.",
+      owner="Frozen Qwen attention and host-scheduled hook", checks=("test_literal_policies.RetryTests",)),
+    l("retry_fitted", "then fitted on mismatch", "addressed ID, primary vocabulary winner, initial cache", "one emitted token",
+      "If the primary winner differs from the addressed ID, discard its fork and retry with both fitted blocks from the original input and cache. Commit one winner and its cache.",
+      owner="Host comparison of two available token IDs, Qwen model read and decode", checks=("test_literal_policies.RetryTests",)),
     l("release", "on source exhausted: release", "exhausted schedule", "native decisions", "Later source positions are null. Stop at LF/EOS even during the schedule or at max(12,piece_count+4).", effects="Remove fitted controls."),
 )
 
@@ -215,6 +224,8 @@ GENERATION_STAGES = (
               "attention layers use that position at this decision."),
     fitted.at("literal.read", "read", TENSOR + "At each fitted block (27 and 31), pass the effective per-head mixtures "
               "into gating/output projection. Details include the original mixtures, V, block and source."),
+    fitted.at("literal.return_lf", "return_lf", TENSOR + "Supply the reached newline row to the final normalization, once."),
+    fitted.at("literal.retry_fitted", "retry_read", "Use the primary greedy mismatch, or a replacement Boolean, to choose whether to retry before emission."),
     fitted.at("literal.release", "release", "After observes None and the current cache at a reached unaddressed "
               "decision. The native body runs with the fitted controls released."),
     fitted.at("literal.emit", "writer", TENSOR + "The vocabulary head consumes the effective final normalized row."),

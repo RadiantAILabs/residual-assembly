@@ -3,7 +3,7 @@ from contextlib import ExitStack
 
 import torch
 
-from .primitives import Address, RecordSpelling, operands
+from .primitives import Address, RecordSpelling, newline_token, operands
 from .transfer_runtime import eager_read, run_request, token_id
 
 ROLES = ("dense", "native_gain", "count_head", "copy_native", "copy_return")
@@ -13,9 +13,7 @@ class Machine:
     def __init__(self, engine):
         self.engine = engine
         self.spelling = RecordSpelling(engine.tok)
-        newline = engine.encode("\n")
-        assert len(newline) == 1
-        self.newline = newline[0]
+        self.newline = newline_token(engine)
         assert engine.body.embed_tokens.weight.data_ptr() == engine.head.weight.data_ptr()
 
     @torch.inference_mode()

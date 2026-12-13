@@ -135,7 +135,7 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual({"evidence." + n for n in ids("evidence")}, set(EVIDENCE_OPERATORS))
         self.assertLessEqual({op.name for op in MEMORY_OPERATORS.values()}, OPERATIONS.keys())
         self.assertEqual({"literal." + n for n in literal_plan.ORDERS},
-                         {"literal." + n for n in ids("literal") - {"aligned", "read", "emit", "release"}})
+                         {"literal." + n for n in ids("literal") - {"aligned", "read", "emit", "release", "return_lf", "single_head", "retry_fitted"}})
         self.assertEqual({"spans.input_" + n for n in core.BINDINGS.values()},
                          {k for k in OPERATIONS if k.startswith("spans.input_")})
         self.assertEqual({"spans.stop_" + n for n in core.STOPS.values()},

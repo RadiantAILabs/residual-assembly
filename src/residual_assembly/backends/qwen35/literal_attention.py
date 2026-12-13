@@ -19,9 +19,31 @@ _IMPLEMENTATION = "residual_assembly.literal_writer_v1"
 AttentionInterface.register(_IMPLEMENTATION, _fitted_attention)
 
 
+class SingleHead:
+    """Archived L27H1 read and post-gate gain used by the permutation pilot."""
+    sites = (27,)
+
+    def gates(self, engine, hooks, lanes):
+        attn = engine.body.layers[27].self_attn
+        channels = slice(attn.head_dim, 2 * attn.head_dim)
+
+        def amplify(module, args):
+            gated = args[0].clone()
+            gated[lanes, -1, channels] *= 1.5
+            return (gated, *args[1:])
+
+        hooks.callback(attn.o_proj.register_forward_pre_hook(amplify).remove)
+
+    def mix(self, layer, mixture, values, source, groups):
+        mixed = mixture.clone()
+        lanes = torch.arange(len(source), device=source.device)
+        mixed[:, 1] = values[lanes, 1 // groups, source]
+        return mixed
+
+
 @contextmanager
 def addressed(engine, writer, position, *, observations=None):
-    """Select the fitted read on this engine's two attention modules for one decision."""
+    """Apply the selected writer at its configured attention modules for one decision."""
     source = torch.tensor([position])
     visited = []
 
@@ -44,4 +66,4 @@ def addressed(engine, writer, position, *, observations=None):
         writer.gates(engine, hooks, slice(None))
         yield {"literal_mix": mix}
     if tuple(visited) != writer.sites:
-        raise RuntimeError("Qwen did not execute the two fitted attention reads")
+        raise RuntimeError("Qwen did not execute the configured attention reads")

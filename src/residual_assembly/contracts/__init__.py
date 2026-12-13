@@ -36,7 +36,8 @@ def _catalog():
         op = operations[name]
         operations[name] = replace(op, checks=(*op.checks, "test_trajectory_contracts.LiteralChainTests"))
     op = operations["search.read"]
-    operations[op.id] = replace(op, checks=(*op.checks, "test_trajectory_contracts.SearchChainTests"))
+    operations[op.id] = replace(op, checks=(*op.checks, "test_trajectory_contracts.SearchChainTests",
+                                               "test_directed_contract.DirectedContractTests"))
     return MappingProxyType(operations)
 
 

@@ -19,19 +19,20 @@ def main():
     mode.add_argument("--trace", type=Path, metavar="RUN.json", help="check a free-running composed program")
     parser.add_argument("--input", type=Path, help="independent original literal data or search reference JSON")
     parser.add_argument("--checkpoint", type=Path, help="local tokenizer/config directory for literal checks")
+    parser.add_argument("--program", type=Path, help="check a literal trace against the intended .ra source or .tqc plan")
     args = parser.parse_args()
     if args.trace:
         from .trace_cli import check_trace
         if args.input is None:
             parser.error("--trace requires --input")
         try:
-            result = check_trace(args.id, args.trace, args.input, args.checkpoint)
+            result = check_trace(args.id, args.trace, args.input, args.checkpoint, args.program)
         except (KeyError, OSError, TypeError, ValueError) as error:
             parser.error(str(error))
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return {"satisfied": 0, "violated": 1, "incomplete": 2}[result["status"]]
-    if args.input is not None or args.checkpoint is not None:
-        parser.error("--input and --checkpoint require --trace")
+    if args.input is not None or args.checkpoint is not None or args.program is not None:
+        parser.error("--input, --checkpoint and --program require --trace")
     matches = [op for name, op in sorted(OPERATIONS.items())
                if not args.id or name == args.id or name.startswith(args.id + ".")]
     if not matches:

@@ -83,6 +83,11 @@ For each scheduled piece the host supplies its position. Qwen computes the conte
 
 This binding runs one list on the CPU in BF16 with eager Qwen3.5-4B-Base attention. The two selected modules use the fitted attention implementation for the addressed decision. Independent model instances can run concurrently. A single list costs one body forward for the fixed prompt stem, then one cached body forward and vocabulary projection per emitted token, including the first decision on the remaining prompt. The decoder feeds back each winner. A generated EOS or any decoded LF ends the run, even during an addressed read. After the last piece both interventions release and decoding continues natively, up to `max(12, source_pieces + 4)` total decisions. Inspect `steps[].source_token_position` (null after release), `source_token` and `emitted` to distinguish the requested read from Qwen’s choice. `text` preserves the full decoded output, `line` holds the text through the first boundary (excluding it), and `stop` records `LF`, `EOS` or `cap`.
 
+A program that owns the output boundary can use `on source exhausted: return lf`. At the first decision after the scheduled pieces, the runtime supplies Qwen's LF embedding at its final normalization layer. The full vocabulary head chooses the token. If LF loses, subsequent decisions run with the interventions released. Early LF or EOS still ends the run. [Mixed reversal program](../examples/literal/mixed-reversal-return.ra)
+
+For literal copying, `using block[27].head[1] gain 1.5 then fitted on mismatch` first tries the specified attention head. If its vocabulary winner differs from the addressed input token, the program repeats that decision with the fitted writer at blocks 27 and 31, from the original prefix and cache. Each retry adds one body forward and vocabulary projection. Only the accepted pass advances the stream. This predicate requires a literal source ID. A semantic implication needs a different test. [Pair swap program](../examples/literal/pair-swap-retry.ra) · [Trace checks](composition-contracts.md)
+
+
 ## Terms used in a plan
 
 | Term | Meaning |
