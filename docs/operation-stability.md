@@ -17,7 +17,7 @@ For a statistical promise such as “at least 99% correct,” freeze the populat
 
 ## Recording a decision
 
-New operations enter the contract catalog with `stability="experimental"`. To promote an operation, record its binding, decision and evidence, exercise the admission rules, then mark that operation `stable` and link its runnable example. An operation listed before this policy may have `stability: null`, meaning it has no recorded admission decision. The existing `status` field describes implementation or dispatch. The stability field is available in the catalog JSON.
+New operations enter the contract catalog with `stability="experimental"`. To promote an operation, record its binding, decision and evidence, exercise the admission rules, then mark that operation `stable` and link its runnable example. An operation listed before this policy may have `stability: null`, meaning it has no recorded admission decision. The existing `status` field describes implementation or dispatch. The catalog JSON includes `stability` and `stable_since`. Promotion records the first language version that carries the compatibility promise. Keep that version on later compatible revisions and add an entry to the [language changelog](../CHANGELOG.md).
 
 ```sh
 python -m residual_assembly.contracts literal.return_lf

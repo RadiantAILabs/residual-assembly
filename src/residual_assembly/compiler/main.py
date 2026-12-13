@@ -7,10 +7,14 @@ from tempfile import NamedTemporaryFile
 
 from . import build_plan, compile_program
 from ..benchmarks import PROGRAMS, program_source
+from ..language import LANGUAGE_VERSION
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--language-version", "--version", action="version",
+                        version=f"Residual Assembly language {LANGUAGE_VERSION}",
+                        help="print the supported RA language version and exit")
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("source", nargs="?", type=Path)
     inputs.add_argument("--policy", choices=sorted(PROGRAMS), help="Compile an installed benchmark program")

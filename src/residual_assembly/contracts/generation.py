@@ -135,7 +135,7 @@ LITERAL = (
       owner="Host detects source exhaustion; tensor write, Qwen final norm and vocabulary head",
       constraints="Qwen3.5-4B-Base literal word loop, eager BF16 CPU binding, complete source schedule and single-token LF.",
       effects="Release content reads, replace the last-position pre-norm residual once, then commit the greedy token and cache.",
-      stability="stable", checks=("test_literal_policies.ReturnTests",)),
+      stability="stable", stable_since="0.1.0", checks=("test_literal_policies.ReturnTests",)),
     l("single_head", "read(source.next()) using block[27].head[1] gain 1.5", "source piece, contextual V", "single-head proposal",
       "At the chosen source route L27H1's contextual value into that head and scale its gated output by 1.5 before projection.",
       owner="Frozen Qwen attention and host-scheduled hook", stability="experimental", checks=("test_literal_policies.RetryTests",)),
@@ -144,7 +144,7 @@ LITERAL = (
       owner="Host compares current winner with addressed input ID; Qwen reads and decodes, using fitted controls on retry.",
       constraints="Qwen3.5-4B-Base literal word loop, eager BF16 CPU, complete bound source and literal copy semantics.",
       effects="Fork the original cache for the primary. On a mismatch discard that fork and run one fitted pass. Commit one cache and one greedy token.",
-      stability="stable", checks=("test_literal_policies.RetryTests",)),
+      stability="stable", stable_since="0.1.0", checks=("test_literal_policies.RetryTests",)),
     l("release", "on source exhausted: release", "exhausted schedule", "native decisions", "Later source positions are null. Stop at LF/EOS even during the schedule or at max(12,piece_count+4).", effects="Remove fitted controls."),
 )
 

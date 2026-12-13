@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from residual_assembly.compiler import load_plan
+from ..language import LANGUAGE_VERSION
 
 from .qrun import live
 
@@ -22,6 +23,9 @@ def _unique_object(pairs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--language-version", "--version", action="version",
+                        version=f"Residual Assembly language {LANGUAGE_VERSION}",
+                        help="print the supported RA language version and exit")
     parser.add_argument("plan", type=Path)
     parser.add_argument("--model", type=Path, help="Offline BF16 Qwen3.5-4B-Base checkpoint")
     parser.add_argument("--deployment", metavar="MODULE:FACTORY", help="Evidence or native composition deployment factory")

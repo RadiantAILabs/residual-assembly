@@ -1,6 +1,6 @@
 # ![residual assembly](docs/images/residual-assembly.png)
 
-Residual Assembly lets you program how Qwen reads its input and produces each output token. A program can use the target’s default attention head or address a block and head directly. The compiler exposes the resolved bindings in a JSON execution plan. [Language reference](docs/language.md)
+Residual Assembly lets you program how Qwen reads its input and produces each output token. A program can use the target’s default attention head or address a block and head directly. The compiler exposes the resolved bindings in a JSON execution plan. [Language reference](docs/language.md) · [Language versions and changes](CHANGELOG.md)
 
 **Residual Assembly’s two-counter executor is Turing complete** given deterministic Qwen digit operations, growable external storage, and arbitrarily many steps. Frozen Qwen computes the counter updates, zero tests, and branches. The host stores the digits and supplies the clock. [Proof and the 40-case digit check](docs/two-counter-proof.md)
 

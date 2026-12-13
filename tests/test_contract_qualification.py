@@ -39,5 +39,11 @@ class QualificationTests(unittest.TestCase):
         scoped = measurements("search.read.relation")
         self.assertEqual([(r["successes"], r["trials"]) for r in scoped], [(8, 8), (7, 8)])
         self.assertEqual(OPERATIONS["literal.single_head"].stability, "experimental")
+        self.assertEqual(boundary.stable_since, "0.1.0")
+        for value in (None, "1", "00.1.0", "v0.1.0"):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "language version"):
+                replace(boundary, stable_since=value)
+        with self.assertRaisesRegex(ValueError, "Only admitted"):
+            replace(boundary, stability="experimental")
         with self.assertRaisesRegex(ValueError, "Unknown operation stability"):
             replace(boundary, stability="compiled")

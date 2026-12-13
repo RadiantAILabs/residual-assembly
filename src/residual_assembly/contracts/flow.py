@@ -99,7 +99,7 @@ SEARCH = (
       "complete question and notes, relation template, earlier named facts, eligible labels", "cited scalar field or empty/invalid",
       "On the stock reader rank eligible notes by descending Yes-minus-No logit. Break ties in eligible order. "
       "Pass the winning label token into the bounded value generation and bind its parsed value and source.",
-      stability="stable", dispatch="backends.qwen35.search_fields.read_field / search_native.NativeSearch.read / search_relation.score_relation",
+      stability="stable", stable_since="0.1.0", dispatch="backends.qwen35.search_fields.read_field / search_native.NativeSearch.read / search_relation.score_relation",
       constraints="Qwen3.5-4B-Base CPU BF16 native reader; complete lettered-note packet and previously bound relation operands.",
       owner="Host renders and ranks. Frozen Qwen scores Yes/No for each candidate and generates the value.",
       effects="One SDPA prefix prefill plus one cache-forked batch per four candidates, then a bounded value generation. "

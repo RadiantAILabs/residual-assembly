@@ -1,5 +1,6 @@
 """Small immutable records. Importing the catalog requires only the standard library."""
 from dataclasses import dataclass
+import re
 from typing import Literal
 
 
@@ -48,9 +49,16 @@ class Operation:
     # Older catalog entries can predate an explicit admission decision.
     stability: Literal["stable", "experimental"] | None = None
 
+    stable_since: str | None = None
+
     def __post_init__(self):
         if self.stability not in (None, "stable", "experimental"):
             raise ValueError(f"Unknown operation stability: {self.stability!r}")
+        if self.stability == "stable":
+            if not isinstance(self.stable_since, str) or not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", self.stable_since):
+                raise ValueError("A stable operation requires its first MAJOR.MINOR.PATCH language version")
+        elif self.stable_since is not None:
+            raise ValueError("Only admitted operations have a stable_since version")
 
     @property
     def check_command(self):
