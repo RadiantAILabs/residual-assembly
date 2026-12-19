@@ -1,0 +1,7 @@
+target qwen.compose
+project contexts = math_contexts(input.request) as native_inputs
+native generate answer from contexts for 96:
+    with sites steer(input.request)
+    option do_sample = false
+    option use_cache = true
+    emit output as outcome

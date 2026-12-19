@@ -426,6 +426,42 @@ native generate finish from prompt_argmax(focus) + read_ids for 2:
 
 @unittest.skipUnless(EXTRAS, "requires Qwen extras")
 class IntegrationTests(unittest.TestCase):
+    def test_answer_boundaries_ignore_prompts_and_stop_rows_independently(self):
+        import torch
+        from transformers import StoppingCriteriaList
+
+        from residual_assembly.backends.qwen35.boundaries import AnswerComplete, complete
+        self.assertFalse(complete("json", '{"q":"}"} trailing'))
+        self.assertFalse(complete("json", '{"q":"}'))
+        self.assertFalse(complete("json", '[1,2]'))
+        self.assertTrue(complete("json", '{"q":{"value":"}"}}\n'))
+        work = "[STEP 1] a\n[STEP 2] b\n[CHECK] c\n[RESULT] "
+        for answer in ("-4", "241.92", "area=24, perimeter=22"):
+            self.assertFalse(complete("math", work + answer))
+            self.assertTrue(complete("math", work + answer + "\n"))
+        self.assertFalse(complete("math", work + "\n"))
+        self.assertFalse(complete("math", "[RESULT] 42\n"))
+
+        class Tokens:
+            def batch_decode(self, ids, **kwargs):
+                pieces = ["", "{}", "{", '"x":', "1}", "junk"]
+                return ["".join(pieces[t] for t in row) for row in ids.tolist()]
+
+        # Both prompts already contain a complete object. The first answer
+        # finishes in one token and must receive padding while the second runs.
+        streams = [[1, 5, 5, 5], [2, 3, 4, 5]]
+
+        def force(batch, ids):
+            return [streams[batch][len(ids) - 1]]
+
+        rule = AnswerComplete(Tokens(), "json", 1)
+        output = self.text_model().generate(
+            input_ids=torch.tensor([[1], [1]]), max_new_tokens=4, do_sample=False,
+            pad_token_id=0, eos_token_id=31, prefix_allowed_tokens_fn=force,
+            stopping_criteria=StoppingCriteriaList([rule]),
+        )
+        self.assertEqual(output.tolist(), [[1, 1, 0, 0], [1, 2, 3, 4]])
+
     @staticmethod
     def text_model():
         from transformers import Qwen3_5ForCausalLM, Qwen3_5TextConfig

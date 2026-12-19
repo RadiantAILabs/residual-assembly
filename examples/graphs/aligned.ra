@@ -1,0 +1,8 @@
+target qwen.compose
+input text original, reversed
+let first = forward(original)
+let second = forward(reversed)
+let rotated = align(second, [357, 417], 1)
+let average = mean(first, rotated)
+let answer = choose(average, [357, 417])
+emit answer

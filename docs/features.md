@@ -1,5 +1,7 @@
 # Residual Assembly feature reference
 
+See the [0.2.0 capability catalog and comparison with 0.1.0](graphs.md) for typed `qwen.compose` graphs, all 20 experimental operations and runnable checks.
+
 Look up the operands, execution owner and postcondition for an instruction in the [operation contracts](operation-contracts.md). Use the [native handoff bindings](native-handoffs.md) to run Qwen's own forward or decoder between operations.
 
 A deployment can also register a trusted stage handler on an existing compiled program with `ra-run --handoff MODULE:FACTORY`. The handler receives the original request, the reached instruction and its live artifacts. A typed projection feeds the next step on that same run. Standard output keeps the program's result. Standard error includes the handler name and projection receipts. A handler can call a compiled native subprogram. Those calls have their own forward cost and execute outside the invoking handler's scope. Register a child handler explicitly to observe the subprogram. The following example asks Qwen to propose a claim after the search has chosen its evidence, then resumes verification with the same reader.

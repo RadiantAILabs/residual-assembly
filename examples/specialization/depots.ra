@@ -1,0 +1,19 @@
+target qwen.compose
+project a = field0(input.native) as artifact
+project b = field1(input.native) as artifact
+project c = field2(input.native) as artifact
+project d = field3(input.native) as artifact
+project minus = subtraction(input.request) as native_inputs
+project compare = larger(input.request) as native_inputs
+native forward available_a from minus:
+    with sites bind(a, b)
+    option use_cache = false
+    emit output as left
+native forward available_b from minus:
+    with sites bind(c, d)
+    option use_cache = false
+    emit output as right
+native forward result from compare:
+    with sites bind(left, right)
+    option use_cache = false
+    emit output as answer

@@ -1,5 +1,7 @@
 # Residual Assembly language reference
 
+See the [0.2.0 capability catalog and comparison with 0.1.0](graphs.md) for typed `qwen.compose` graphs, all 20 experimental operations and runnable checks.
+
 The [readable .ra bindings](readable-bindings.md) target all seven TARDIS dialects.
 
 A program specifies the values an operation reads, the state it can change, and the order of execution. A **target** defines the supported operations and resources. Its **backend** implements them for a particular model. A read through an attention head, a lookup in an external bank, and a read of a counter digit use different resources and have different costs.

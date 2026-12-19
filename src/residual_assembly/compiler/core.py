@@ -110,7 +110,7 @@ def build_plan(config):
         return generation_plan.build(config)
     if "residual_lookup" in config:
         return residual_lookup_plan.build(config)
-    if "generations" in config or "native_program" in config:
+    if "generations" in config or "native_program" in config or "graph" in config:
         return composition_plan.build(config)
     if "literal_order" in config:
         return literal_plan.build(config)

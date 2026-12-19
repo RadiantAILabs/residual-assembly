@@ -2,6 +2,8 @@
 
 Compile any name in the table with `ra-compile --policy NAME -o policy.tqc`. Each name resolves to the readable source below. The normal `ra-run` executor returns both the answer and the decisions that produced it. The measurements used post-trained BF16 Qwen3.5-4B at revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`. Some operators read model activations, while others execute host logic such as integer scans or checking published examples. [Policy semantics](policy.md)
 
+For the separate Qwen3.5-4B-Base experiments, see [arithmetic programs versus LoRA](../examples/specialization/README.md) and [generation quality and stopping](specialization.md#when-does-the-answer-end).
+
 ## Paired results
 
 | Program | Evaluated inputs | Native | RA | What the program does |

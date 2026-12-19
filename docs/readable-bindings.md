@@ -7,6 +7,7 @@ Write an `.ra` program for the operation you want. For programs with TARDIS bind
 | `qwen.reversal` | 0.1 single-token word reversal | [Attend to a source word](../examples/bindings/model-reverse.ra) |
 | `qwen.spans` | 0.2 source-span generation, or 0.3 when the loop has additional controls | [Copy](../examples/bindings/copy-source.ra) · [Compose residual edits](../examples/bindings/compose.ra) |
 | `qwen.compose` | Named greedy generations with token, final residual and attention-addressed prompt inputs | [Pass tokens and a vector](../examples/composition/handoff.ra) · [Read a prompt address](../examples/composition/attention-read.ra) |
+| `qwen.compose` with `input` | Typed computation graphs, gate recombination, state readout and guarded generation | [0.2.0 catalog](graphs.md) · [Compare two depots](../examples/graphs/depots.ra) |
 | `qwen.lookup` | 0.4 occurrence lookup with two runtime arguments | [Predecessor lookup](../examples/bindings/lookup-functions.ra) |
 | `qwen.residual_lookup` | Compiled v3 learned predecessor on a complete question | [Original-prompt predecessor](../examples/lookup/residual-predecessor-v3.ra) |
 | `qwen.grid` | 0.5 integer scan or a compiled register update per tick | [Dungeon Game](../examples/bindings/dungeon.ra) · [Snake](../examples/snake/snake.ra) |

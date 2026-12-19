@@ -46,6 +46,8 @@ BINDINGS = (
             "compose", "ra.composition/2", QWEN + "generation-composition-v1"),
     Binding("qwen.compose", None, "native_program", "examples/native/forward-resume.ra",
             "native", "ra.composition/3", QWEN + "generation-composition-v1"),
+    Binding("qwen.compose", None, "graph", "examples/graphs/depots.ra",
+            "graph", "ra.composition/4", QWEN + "generation-composition-v1"),
     Binding("qwen.search", None, "search_steps", "examples/search/stage-cue.ra",
             "search", "ra.search/1", "qwen.search"),
     Binding("qwen.evidence", None, "evidence_program", "examples/evidence/selected-sentences.ra",

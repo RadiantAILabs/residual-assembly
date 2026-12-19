@@ -2,6 +2,47 @@
 
 To follow a `for each output token` program from source to logits, start with [execute_prompt](../src/residual_assembly/backends/qwen35/transfer_runtime.py). To understand the universality claim, start with the [decimal cell](../src/residual_assembly/backends/qwen35/qwen_decimal.py). These paths use the frozen checkpoint in different ways.
 
+## The intuition behind RA
+
+One way to program a frozen model is to take a decision it already makes and give the programmer control over that decision. In Qwen's full attention, we can choose **which position one head reads** and let Qwen decide **what to emit**.
+
+| Component | What it does in Qwen | RA analogy |
+|---|---|---|
+| Query | Describes what the current position seeks | Form a request |
+| Key | Represents a source position for matching | Make a position searchable |
+| Query–key dot product | Scores how well each key matches the query | Search for an address |
+| Softmax | Turns scores into weights over eligible positions | Decide how much to read from each position |
+| Value | Carries the contextual information available at a position | Supply the data for a read |
+| Output gate | Scales the read element by element | Control how much of the result passes through |
+| Output projection | Combines gated head outputs into a residual update | Write to the residual stream |
+
+Consider the [backwards read](../examples/read-backwards.ra) with its default head made explicit.
+
+```ra
+target qwen.generate
+source = input.tokens.reversed()
+
+for each output token:
+    value = read(source.next()) using block[27].head[1]
+    emit greedy using value
+```
+
+At query position $i$, a head ordinarily returns a weighted mixture of source values before gating. Here $\alpha_{ij}$ is the attention weight on source position $j$ and $v_j$ is its value vector.
+
+$$
+y_i = \sum_j \alpha_{ij} v_j
+$$
+
+When the reversed cursor supplies address $a$, the [runtime](../src/residual_assembly/backends/qwen35/transfer_runtime.py) replaces that mixture for head 1 in block 27 at the last query position.
+
+$$
+y_i = v_a
+$$
+
+This has the same effect on the mixture as giving position $a$ all the weight. The runtime substitutes the vector directly. Qwen still applies its learned gate, output projection, remaining layers and vocabulary head. **An exact read can still produce a different token.** That's why the trace lets us check the address and the emitted token separately.
+
+This example shows one way RA controls attention. The [0.2.0 arithmetic graphs](graphs.md) control a different step. They supply operand embeddings to each Qwen call and leave its attention computation intact.
+
 ## Follow one output token
 
 Consider `read(source.next())` on the literal input `oak hat`, using a reversed token cursor.

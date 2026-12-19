@@ -1,0 +1,7 @@
+target qwen.compose
+input text original, reversed
+let first = forward(original)
+let second = forward(reversed)
+let corrected = contrast(first, second)
+let answer = choose(corrected, [357, 417])
+emit answer

@@ -4,7 +4,16 @@ The RA language version identifies the source language and its stable operation 
 
 Language revisions use `MAJOR.MINOR.PATCH`. An incompatible change to a stable contract increments the major version. A compatible addition or admission increments the minor version. A compatible correction increments the patch version. Record the affected source form, observable behavior and any migration here. Each release uses the tag `ra-language-v<version>`.
 
-The Python distribution has its own version (currently `0.1.0a3`). Each compiled `.tqc` carries its target's plan-format identifier. Existing plans continue to use their original formats. The CLI reports the language supported by the installed tool; it cannot identify which compiler originally produced an older plan.
+The Python distribution has its own version (currently `0.2.0`). Each compiled `.tqc` carries its target's plan-format identifier. Existing plans continue to use their original formats. The CLI reports the language supported by the installed tool; it cannot identify which compiler originally produced an older plan.
+
+## 0.2.0 · 2026-12-19
+
+This release brings the frozen specialization experiments into the language. The [capability catalog](docs/graphs.md) compares the 360 contracts in 0.1.0 with 380 in 0.2.0.
+
+- Start a `qwen.compose` graph with typed `input` declarations. Bind intermediate results with `let` and select the final result with `emit`.
+- The 20 experimental `graph.*` contracts cover arithmetic composition, gate recombination, state transformations, label selection, bounded generation and guarded returns.
+- The new `ra.composition/4` plan records types, ordering and operand bindings. Existing sources and plans require no migration. Earlier runtimes cannot execute graph plans.
+- The Python distribution moves from `0.1.0a3` to `0.2.0`. No stable contract changes.
 
 ## 0.1.0 · 2026-12-13
 

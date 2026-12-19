@@ -31,6 +31,10 @@ def parse(source):
     lines = [line for line in lines if line]
     if lines[:1] != ["target qwen.compose"]:
         raise ValueError("Expected target qwen.compose")
+    if len(lines) > 1 and lines[1].startswith("input "):
+        config = {"graph": lines[1:]}
+        build(config)
+        return config
     calls = []
     for line in lines[1:]:
         native = native_plan.parse_operation(line)
@@ -147,6 +151,10 @@ def validate_generation(call, available):
 
 
 def build(config):
+    if isinstance(config, dict) and "graph" in config:
+        from . import graph_plan
+
+        return graph_plan.build(config)
     if isinstance(config, dict) and "native_program" in config:
         from . import native_plan
 

@@ -1,0 +1,6 @@
+target qwen.compose
+input digit credit, fee, deposit, refund
+let inflows = add(credit, deposit)
+let charges = add(fee, refund)
+let balance = subtract(inflows, charges)
+emit balance

@@ -64,7 +64,7 @@ def main():
         if args.full_policy_trace and "policy" not in config:
             parser.error("--full-policy-trace requires a policy program")
         if (args.execution or args.device or args.precision or args.batch_policy) and not (
-                "generations" in config or "native_program" in config):
+                "generations" in config or "native_program" in config or "graph" in config):
             parser.error("--execution, --device, --precision and --batch-policy apply to generation composition")
         if "evidence_program" in config:
             if (not args.prompt_file or args.model or args.counters or args.cap is not None or args.words
@@ -154,6 +154,14 @@ def main():
                 parser.error("Search input must be a JSON object")
             from ..backends.qwen35.search import live_search
             result = live_search(config, args.model, packet)
+        elif "graph" in config:
+            if not args.model or not args.prompt_file or args.words or args.execution or args.batch_policy:
+                parser.error("Graph programs take --model and --prompt-file JSON and run in source order")
+            from ..backends.qwen35.graph import live
+
+            request = json.loads(args.prompt_file.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+            result = live(config, args.model, request, device=args.device or "cpu",
+                          precision=args.precision or "bf16")
         elif "native_program" in config:
             if not args.prompt_file or args.words:
                 parser.error("Native generation composition takes --prompt-file")

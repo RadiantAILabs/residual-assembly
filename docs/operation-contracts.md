@@ -1,5 +1,7 @@
 # Executable operation contracts
 
+See the [0.2.0 capability catalog and comparison with 0.1.0](graphs.md) for typed `qwen.compose` graphs, all 20 experimental operations and runnable checks.
+
 List the source spellings and inspect an operation by stable ID. For example, `memory.read` takes an address and a caller-owned bank. It binds a snapshot with both a vector and a presence bit. Reading a present minus marker, clearing its slot and emitting the old snapshot must yield the original vector with presence true. A fresh read of the same slot must have presence false.
 
 An operation can satisfy its individual postcondition while the next instruction consumes the wrong operand or produces the wrong result. Use the [composition contracts](composition-contracts.md) to inspect each reached handoff and the full free-running outcome.
