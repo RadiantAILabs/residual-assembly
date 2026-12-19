@@ -1,0 +1,6 @@
+target qwen.compose
+input digit stock_a, held_a, stock_b, held_b
+let available_a = subtract(stock_a, held_a)
+let available_b = subtract(stock_b, held_b)
+let answer = greater(available_a, available_b)
+emit answer

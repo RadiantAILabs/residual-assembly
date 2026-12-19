@@ -1,0 +1,7 @@
+target qwen.compose
+input text specification, request
+let boundary = stop_when("json")
+let first = generate(request, 64, boundary)
+return_if_satisfied(first)
+let fallback = generate(specification, request, 0.25, 96, boundary)
+emit fallback

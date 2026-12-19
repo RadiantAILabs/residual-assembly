@@ -18,21 +18,40 @@ def _prompt_source(term):
     return {"op": "prompt_argmax", "name": read[1]} if read else term
 
 
+def prompt_terms(source):
+    return [_prompt_source(t) for t in re.split(r"\s*\+\s*", source)]
+
+
 def parse(source):
-    lines = [line.partition("#")[0].rstrip() for line in dedent(source).expandtabs(4).splitlines()]
+    from . import native_plan
+
+    lines = dedent(source).expandtabs(4).splitlines()
+    # Native options contain JSON strings. Their parser consumes trailing comments.
+    lines = [(line if line.startswith("    option ") else line.partition("#")[0]).rstrip() for line in lines]
     lines = [line for line in lines if line]
     if lines[:1] != ["target qwen.compose"]:
         raise ValueError("Expected target qwen.compose")
+    if len(lines) > 1 and lines[1].startswith("input "):
+        config = {"graph": lines[1:]}
+        build(config)
+        return config
     calls = []
     for line in lines[1:]:
+        native = native_plan.parse_operation(line)
+        if native is not None:
+            calls.append(native)
+            continue
         header = re.fullmatch(rf"generate ({IDENT}) from (.+) for (\d+):", line)
         if header:
             name, prompt, limit = header.groups()
-            calls.append(dict(name=name, prompt=[_prompt_source(t) for t in re.split(r"\s*\+\s*", prompt)],
+            calls.append(dict(name=name, prompt=prompt_terms(prompt),
                               limit=int(limit), bindings=[]))
             continue
         if not calls:
             raise ValueError("Expected a named generate call")
+        if "op" in calls[-1]:
+            native_plan.parse_binding(calls[-1], line)
+            continue
         emit = re.fullmatch(rf"    emit tokens as ({IDENT})", line)
         vector = re.fullmatch(rf"    (capture|replace) ({IDENT}) at decision (\d+) (as|from) ({IDENT})", line)
         attention = re.fullmatch(rf"    capture attention {HEAD_SITE} at decision (\d+) as ({IDENT})", line)
@@ -46,7 +65,8 @@ def parse(source):
         else:
             raise ValueError(f"Unknown composition instruction: {line.strip()}")
         calls[-1]["bindings"].append(binding)
-    config = {"generations": calls}
+    key = "native_program" if any("op" in call for call in calls) else "generations"
+    config = {key: calls}
     build(config)
     return config
 
@@ -58,7 +78,7 @@ def _name(value):
 
 
 def _require(available, name, kind):
-    if name != INPUT:
+    if name not in (INPUT, "input.native", "input.request"):
         _name(name)
     if name not in available:
         raise ValueError(f"Undefined or forward reference: {name}")
@@ -66,7 +86,79 @@ def _require(available, name, kind):
         raise ValueError(f"{name} has type {available[name]}, expected {kind}")
 
 
+def validate_token_prompt(prompt, available):
+    if not isinstance(prompt, list) or not prompt:
+        raise ValueError("Expected one or more token streams in the prompt")
+    for ref in prompt:
+        if isinstance(ref, dict):
+            if ref.keys() != {"op", "name"} or ref["op"] != "prompt_argmax":
+                raise ValueError("Expected a prompt_argmax attention read")
+            _require(available, ref["name"], "attention")
+        else:
+            _require(available, ref, "tokens")
+
+
+def validate_generation(call, available):
+    """Type-check an RA call and publish its names for later operations."""
+    if not isinstance(call, dict) or call.keys() != {"name", "prompt", "limit", "bindings"}:
+        raise ValueError("Invalid generation operands")
+    name = _name(call["name"])
+    if name in available:
+        raise ValueError(f"Duplicate name: {name}")
+    limit = call["limit"]
+    if type(limit) is not int or limit < 1:
+        raise ValueError("Expected a positive generation budget")
+    validate_token_prompt(call["prompt"], available)
+    if not isinstance(call["bindings"], list):
+        raise ValueError("Expected a list of generation bindings")
+    exports = {name: "generation"}
+    sites = set()
+    for binding in call["bindings"]:
+        if not isinstance(binding, dict):
+            raise ValueError("Invalid generation binding")
+        op = binding.get("op")
+        if op == "emit" and binding.keys() == {"op", "name"}:
+            kind = "tokens"
+        elif op == "capture_attention" and binding.keys() == {"op", "block", "head", "decision", "name"}:
+            block, head, step = binding["block"], binding["head"], binding["decision"]
+            check_site(block, head)
+            if type(step) is not int or not 0 <= step < limit:
+                raise ValueError("Expected attention capture within the generation budget")
+            if (op, block, head, step) in sites:
+                raise ValueError("Duplicate attention capture at the same head and decision")
+            sites.add((op, block, head, step))
+            kind = "attention"
+        elif op in ("capture", "replace") and binding.keys() == {"op", "site", "decision", "name"}:
+            step = binding["decision"]
+            if binding["site"] != SITE or type(step) is not int or not 0 <= step < limit:
+                raise ValueError("Expected final_norm at a decision within the generation budget")
+            if (op, step) in sites:
+                raise ValueError(f"Duplicate {op} at decision {step}")
+            sites.add((op, step))
+            if op == "replace":
+                _require(available, binding["name"], SITE)
+                continue
+            kind = SITE
+        else:
+            raise ValueError("Invalid generation binding")
+        artifact = _name(binding["name"])
+        if artifact in available or artifact in exports:
+            raise ValueError(f"Duplicate name: {artifact}")
+        exports[artifact] = kind
+    if list(exports.values()).count("tokens") != 1:
+        raise ValueError("Each generation must emit tokens under one name")
+    available.update(exports)
+
+
 def build(config):
+    if isinstance(config, dict) and "graph" in config:
+        from . import graph_plan
+
+        return graph_plan.build(config)
+    if isinstance(config, dict) and "native_program" in config:
+        from . import native_plan
+
+        return native_plan.build(config)
     if not isinstance(config, dict) or config.keys() != {"generations"}:
         raise ValueError("Invalid composition operands")
     calls = config["generations"]
@@ -75,62 +167,7 @@ def build(config):
 
     available = {INPUT: "tokens"}
     for call in calls:
-        if not isinstance(call, dict) or call.keys() != {"name", "prompt", "limit", "bindings"}:
-            raise ValueError("Invalid generation operands")
-        name = _name(call["name"])
-        if name in available:
-            raise ValueError(f"Duplicate name: {name}")
-        limit = call["limit"]
-        if type(limit) is not int or limit < 1:
-            raise ValueError("Expected a positive generation budget")
-        if not isinstance(call["prompt"], list) or not call["prompt"]:
-            raise ValueError("Expected one or more token streams in the prompt")
-        for ref in call["prompt"]:
-            if isinstance(ref, dict):
-                if ref.keys() != {"op", "name"} or ref["op"] != "prompt_argmax":
-                    raise ValueError("Expected a prompt_argmax attention read")
-                _require(available, ref["name"], "attention")
-            else:
-                _require(available, ref, "tokens")
-        if not isinstance(call["bindings"], list):
-            raise ValueError("Expected a list of generation bindings")
-        exports = {name: "generation"}
-        sites = set()
-        for binding in call["bindings"]:
-            if not isinstance(binding, dict):
-                raise ValueError("Invalid generation binding")
-            op = binding.get("op")
-            if op == "emit" and binding.keys() == {"op", "name"}:
-                kind = "tokens"
-            elif op == "capture_attention" and binding.keys() == {"op", "block", "head", "decision", "name"}:
-                block, head, step = binding["block"], binding["head"], binding["decision"]
-                check_site(block, head)
-                if type(step) is not int or not 0 <= step < limit:
-                    raise ValueError("Expected attention capture within the generation budget")
-                if (op, block, head, step) in sites:
-                    raise ValueError("Duplicate attention capture at the same head and decision")
-                sites.add((op, block, head, step))
-                kind = "attention"
-            elif op in ("capture", "replace") and binding.keys() == {"op", "site", "decision", "name"}:
-                step = binding["decision"]
-                if binding["site"] != SITE or type(step) is not int or not 0 <= step < limit:
-                    raise ValueError("Expected final_norm at a decision within the generation budget")
-                if (op, step) in sites:
-                    raise ValueError(f"Duplicate {op} at decision {step}")
-                sites.add((op, step))
-                if op == "replace":
-                    _require(available, binding["name"], SITE)
-                    continue
-                kind = SITE
-            else:
-                raise ValueError("Invalid generation binding")
-            artifact = _name(binding["name"])
-            if artifact in available or artifact in exports:
-                raise ValueError(f"Duplicate name: {artifact}")
-            exports[artifact] = kind
-        if list(exports.values()).count("tokens") != 1:
-            raise ValueError("Each generation must emit tokens under one name")
-        available.update(exports)
+        validate_generation(call, available)
     return {"format": "ra.composition/2", "target": TARGET, "operands": config,
             "schedule": _schedule(calls),
             "emit": "full-vocabulary greedy until EOS or the call budget",

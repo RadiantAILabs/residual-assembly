@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "residual-assembly"
-version = "0.1.0a3"
+version = "0.2.0"
 description = "Compile residual-control programs and evaluate them on Qwen"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -45,7 +45,13 @@ exclude = ["residual_assembly.benchmarks.*"]
 residual_assembly = ["assets/*.json", "assets/*.safetensors", "assets/operator_banks/*.safetensors"]
 
 [tool.setuptools.data-files]
+"share/residual-assembly/examples/graphs" = ["examples/graphs/*.ra", "examples/graphs/*.json"]
+"share/residual-assembly/examples/specialization" = ["examples/specialization/*.ra", "examples/specialization/*.jsonl", "examples/specialization/*.py"]
+"share/residual-assembly/examples/structured" = ["examples/structured/*.ra", "examples/structured/*.json", "examples/structured/*.py", "examples/structured/*.txt"]
 "share/residual-assembly/examples" = ["examples/lookup/residual-predecessor-v3.ra", "examples/lookup/direct.txt"]
+"share/residual-assembly/examples/lookup" = ["examples/lookup/standalone-space.ra", "examples/lookup/standalone-space.txt"]
+"share/residual-assembly/examples/native" = ["examples/native/*.ra", "examples/native/*.py", "examples/native/*.json", "examples/native/*.txt"]
+"share/residual-assembly/examples/handoffs" = ["examples/handoffs/*.ra", "examples/handoffs/*.py", "examples/handoffs/*.json"]
 "share/residual-assembly/examples/evidence" = [
     "examples/evidence/selected-sentences.ra",
     "examples/evidence/selected-sentences.json",

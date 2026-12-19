@@ -20,6 +20,7 @@ from ...compiler import composition_plan as plan
 from . import composition, composition_prefix
 from .composition_lanes import Lane
 from .engine import Engine
+from .transfer_runtime import run_request
 
 
 def _validate_waves(calls, waves):
@@ -375,7 +376,7 @@ def _groups(lanes, mode):
 
 
 @torch.inference_mode()
-def execute_scheduled(config, engine, prompt, *, waves, mode, precision="bf16", batch_policy="exact"):
+def execute_scheduled(config, engine, prompt, *, waves, mode, precision="bf16", batch_policy="exact", sites=None):
     """Run a compiler schedule. Return the serial result contract plus physical telemetry."""
     if batch_policy not in ("exact", "candidate"):
         raise ValueError(f"Unknown composition batch policy: {batch_policy!r}")
@@ -386,18 +387,23 @@ def execute_scheduled(config, engine, prompt, *, waves, mode, precision="bf16", 
     waves = list(waves)
     _validate_waves(calls, waves)
     dtype = composition._validate_binding(config, engine, precision)
-    return _execute_validated(config, engine, prompt, waves=waves, mode=mode, precision=precision,
-                              batch_policy=batch_policy, dtype=dtype)
+    def run(text, stages):
+        return _execute_validated(config, engine, text, waves=waves, mode=mode, precision=precision,
+                                  batch_policy=batch_policy, dtype=dtype, stages=stages)
+
+    return run_request("qwen.compose", engine, config, prompt, run, accepts=lambda v: isinstance(v, str), sites=sites)
 
 
-def _execute_validated(config, engine, prompt, *, waves, mode, precision, batch_policy, dtype):
+def _execute_validated(config, engine, prompt, *, waves, mode, precision, batch_policy, dtype, stages=None):
     """Both callers have validated the plan and precision before encoding."""
     calls = config["generations"]
     # An encoder may even remove its own override. Remember how the request
     # entered, then inspect the model that will actually receive its IDs.
-    native_request = _native_request(engine)
+    native_request = stages is None and _native_request(engine)
     ids = engine.encode(prompt)
-    if native_request:
+    if stages:
+        reason = "active stage handoffs require single-lane source-order execution"
+    elif native_request:
         reason = _unsupported(engine, calls, dtype)
     else:
         reason = "custom resident engine, encoder or tokenizer requires source-order execution"
@@ -407,8 +413,11 @@ def _execute_validated(config, engine, prompt, *, waves, mode, precision, batch_
     if not reason and proper:
         reason = composition_prefix.model_fallback(engine)
     if reason:
-        result = composition._execute_serial_ids(config, engine, ids, precision=precision, batch_policy=batch_policy)
+        result = composition._execute_serial_ids(config, engine, ids, precision=precision,
+                                                 batch_policy="exact" if stages else batch_policy, stages=stages)
         result["execution"].update(requested="shared-batched" if mode == "shared" else mode, fallbacks=[reason])
+        if stages:
+            result["execution"]["requested_batch_policy"] = batch_policy
         result["execution"]["counters"].update(resident_attention_edges=0, cuda_attention_edges=0,
                                                source_order_fallbacks=1)
         return result

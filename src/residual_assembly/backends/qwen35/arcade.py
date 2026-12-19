@@ -5,6 +5,8 @@ import secrets
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, Qwen3_5ForCausalLM, Qwen3_5TextConfig
 
+from .board_runtime import _Stages, _like, _observing
+
 WIDTH, HEIGHT = 15, 17
 KEYS = "UDLR"
 GATES = ("and", "or", "xor", "mux")
@@ -179,7 +181,7 @@ def ripple(logic, planes, flag, subtract=False):
     return torch.stack(result)
 
 
-def run_tick(logic, instructions, registers):
+def run_tick(logic, instructions, registers, *, _stages=None, _clock=0):
     """Evaluate the plan over bit tensors. Wiring changes layout, gates compute bit values."""
     def shift(head, direction):
         lanes = logic.gate("and", direction[:, None, None], torch.stack(shifts(head)))
@@ -208,14 +210,65 @@ def run_tick(logic, instructions, registers):
         op, *args = expr
         return operations[op](*(evaluate(arg) for arg in args))
 
-    for name, expr in instructions:
-        registers[name] = evaluate(expr)
-    return registers
+    stages = _stages
+    if stages is None and _observing():
+        stages = _Stages("qwen.grid", registers, model=getattr(logic, "model", None))
+    if stages is None:
+        for name, expr in instructions:
+            registers[name] = evaluate(expr)
+        return registers
+
+    # Publish assignments to a caller-supplied register file together. A
+    # rejected expression or late projection leaves the file at tick entry.
+    destination = registers
+    registers = dict(registers)
+    state = dict(registers=registers, clock=_clock)
+
+    def expression(expr, path):
+        if isinstance(expr, str):
+            return registers[expr]
+        op, *args = expr
+        values = tuple(expression(arg, (*path, index)) for index, arg in enumerate(args))
+        desc = dict(op=op, destination=name, expression=expr, path=path)
+        with stages.open(pc, op, state, desc) as port:
+            values = stages.send(port, "before", values, lambda v: isinstance(v, tuple) and
+                                 len(v) == len(values) and all(_register(arg, x, y)
+                                 for arg, x, y in zip(args, v, values)))
+            result = operations[op](*values)
+            return stages.send(port, "after", result, lambda v: _like(v, result), {"operands": values})
+
+    for pc, (name, expr) in enumerate(instructions):
+        with stages.open(pc, "assign", state, dict(op="assign", destination=name, expression=expr)) as port:
+            stages.send(port, "before", expr)
+            result = expression(expr, ())
+            registers[name] = stages.send(port, "after", result, lambda v: _register(name, v, result))
+    destination.update(registers)
+    return destination
+
+
+def _register(name, value, original):
+    if not _like(value, original):
+        return False
+    if name in ("heading", "requested", "next_heading", "head", "next_head"):
+        return value.count_nonzero().item() == 1
+    return True
+
+
+def _validate_successor(registers, cells, body):
+    length = sum(int(bit) << i for i, bit in enumerate(registers["next_length"]))
+    ages = sorted(age for age in cells if age)
+    heads = registers["next_head"].flatten().nonzero().flatten().tolist()
+    if (not body or ages != list(range(1, length + 1)) or len(heads) != 1
+            or cells[heads[0]] != length or int(registers["next_heading"].sum()) != 1):
+        raise ValueError("Projected arcade registers must describe one headed, ordered body and its length")
 
 
 class ArcadeGame:
 
-    def __init__(self, logic, board, instructions):
+    def __init__(self, logic, board, instructions, *, _request=None):
+        self._opening = board
+        self._request = _request
+        self._clock = 0
         self.instructions = instructions
         self.logic = logic
         size, body, heading, self.food = board.splitlines()
@@ -237,25 +290,52 @@ class ArcadeGame:
     def turn(self, key):
         if self.closed or key not in tuple(KEYS):
             raise ValueError("Game ended or invalid arrow")
-        registers = run_tick(self.logic, self.instructions, {
-            "requested": torch.tensor([k == key for k in KEYS]),
-            "heading": self.heading, "head": self.head, "food": mask(self.food),
-            "length": self.length, "ages": self.age,
-        })
+        inputs = {"requested": torch.tensor([k == key for k in KEYS]),
+                  "heading": self.heading, "head": self.head, "food": mask(self.food),
+                  "length": self.length, "ages": self.age}
+        if _observing():
+            request = self._request if self._request is not None else dict(board=self._opening, key=key)
+            stages = _Stages("qwen.grid", request, model=getattr(self.logic, "model", None))
+            state = dict(registers=inputs, clock=self._clock, key=key, food=self.food)
+            with stages.open(self._clock, "tick", state) as port:
+                inputs["requested"] = stages.send(port, "before", inputs["requested"],
+                                                  lambda v: _register("requested", v, inputs["requested"]))
+                registers = run_tick(self.logic, self.instructions, inputs, _stages=stages, _clock=self._clock)
+                result = self._render(registers, stages)
+                stages.send(port, "after", result, details={"registers": registers})
+        else:
+            registers = run_tick(self.logic, self.instructions, inputs)
+            result = self._render(registers, None)
         self.heading, self.head = registers["next_heading"], registers["next_head"]
         self.length, self.age = registers["next_length"], registers["next_ages"]
+        self.food, self.closed = result["state"]["food"], result["closed"]
+        self._clock += 1
+        return result
+
+    def _render(self, registers, stages):
         dead, full, grow = registers["dead"], registers["win"], registers["grow"]
         # The I/O layer decodes model registers and supplies external random food.
-        values = sum(plane.int() << i for i, plane in enumerate(self.age))
+        values = sum(plane.int() << i for i, plane in enumerate(registers["next_ages"]))
         cells = values.flatten().tolist()
         body = [cell_name(i) for i in sorted(range(len(cells)), key=cells.__getitem__) if cells[i]]
+        if stages and stages.changed:
+            _validate_successor(registers, cells, body)
         event = "DEAD" if dead else "WINS" if full else "GROW" if grow else "MOVE"
-        if event in ("GROW","WINS"):
-            self.food = uniform_food(values)
-        self.closed = event in ("DEAD","WINS")
-        heading = KEYS[self.heading.int().argmax().item()]
-        state = dict(event=event, heading=heading, body=body, food=self.food)
-        return dict(state=state, closed=self.closed, text=f"{event} | {heading} | {body[-1]} | {self.food}")
+        food = self.food
+        if event in ("GROW", "WINS"):
+            if stages:
+                vacant = {cell_name(i) for i, age in enumerate(cells) if not age}
+                food = stages.call(self._clock, "spawn_food", dict(registers=registers, clock=self._clock),
+                                   values, uniform_food,
+                                   after=lambda v: isinstance(v, str) and v in (vacant or {"-"}))
+            else:
+                food = uniform_food(values)
+        elif stages and stages.changed and food in body:
+            raise ValueError("Projected arcade registers leave food on the body")
+        closed = event in ("DEAD", "WINS")
+        heading = KEYS[registers["next_heading"].int().argmax().item()]
+        state = dict(event=event, heading=heading, body=body, food=food)
+        return dict(state=state, closed=closed, text=f"{event} | {heading} | {body[-1]} | {food}")
 
 
 def replay(instructions, text, checkpoint=None):
@@ -263,7 +343,7 @@ def replay(instructions, text, checkpoint=None):
     lines = text.splitlines()
     if len(lines) < 5 or any(key not in tuple(KEYS) for key in lines[4:]):
         raise ValueError("Expected four board lines followed by one U/D/L/R key per line")
-    game = ArcadeGame(load_logic(checkpoint), "\n".join(lines[:4]), instructions)
+    game = ArcadeGame(load_logic(checkpoint), "\n".join(lines[:4]), instructions, _request=text)
     for key in lines[4:]:
         yield game.turn(key)
         if game.closed:

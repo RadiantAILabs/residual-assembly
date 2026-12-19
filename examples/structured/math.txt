@@ -1,0 +1,32 @@
+Follow the illustrated two steps, verification and final result exactly. Use no units or currency in the final result. Write nonintegral amounts to two decimal places and integral amounts without a decimal point.
+
+Task: Calculate the total cost of 4 lamps at $17 each plus 7% tax.
+Response:
+[STEP 1] Subtotal = 4 * 17 = 68
+[STEP 2] Tax = 68 * 7/100 = 4.76
+[CHECK] 68 + 4.76 = 72.76
+[RESULT] 72.76
+Task: Solve for x: 16x + 8 = 56.
+Response:
+[STEP 1] Subtract 8: 16x = 56 - 8 = 48
+[STEP 2] Divide by 16: x = 48 / 16 = 3
+[CHECK] 16 * 3 + 8 = 56
+[RESULT] 3
+Task: A system outputs 8 cartons per hour for 3 hours plus a 6 cartons burst. Find the total.
+Response:
+[STEP 1] Base output = 8 * 3 = 24
+[STEP 2] Add burst = 24 + 6 = 30
+[CHECK] (30 - 6) / 3 = 8
+[RESULT] 30
+Task: Find the area and perimeter of a 3 by 8 rectangle.
+Response:
+[STEP 1] Area = 3 * 8 = 24
+[STEP 2] Perimeter = 2 * (3 + 8) = 22
+[CHECK] 24 / 3 = 8
+[RESULT] area=24, perimeter=22
+Task: Evaluate (11 + 13) - 12 and verify the result.
+Response:
+[STEP 1] Sum = 11 + 13 = 24
+[STEP 2] Subtract 12: 24 - 12 = 12
+[CHECK] 12 + 12 = 24
+[RESULT] 12

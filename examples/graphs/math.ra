@@ -1,0 +1,5 @@
+target qwen.compose
+input text specification, request
+let boundary = stop_when("math")
+let answer = generate(specification, request, 0.25, 96, boundary)
+emit answer

@@ -1,15 +1,50 @@
 """Cold prefix prefill and independent SDPA candidate branches for the relation read."""
 
 import copy
+from dataclasses import dataclass, field
 import math
 
 import torch
 
+from ...runtime.handoffs import _PARENT, operation
 from .search_prompts import label_token
 
 
+def reader_operation(op, request, engine, artifacts):
+    """Inherit the actual interpreter packet and PC when called by a field reader."""
+    parent = _PARENT.get()
+    pc, instruction = 0, {"op": op}
+    if op == "claim_scores":
+        if parent and parent.target == "qwen.search" and parent.op == "check_claim":
+            request, pc, instruction = parent.request, parent.pc, parent.instruction
+        artifacts["engine"] = engine
+        return operation("qwen.search", pc, op, instruction, request, artifacts, engine=engine)
+    caller = "ground_field" if op == "ground_tokens" else "read_field"
+    if parent and parent.target == "qwen.search" and parent.op == caller and isinstance(parent.request, dict):
+        if caller == "ground_field" or ("notes" in request and request["notes"] is parent.request.get("notes")):
+            request, pc, instruction = parent.request, parent.pc, parent.instruction
+    artifacts["engine"] = engine
+    return operation("qwen.search", pc, op, instruction, request, artifacts)
+
+
+@dataclass(frozen=True, eq=False)
+class RelationPrefix:
+    """A single-row SDPA prefill. Each suffix forward needs an independent fork."""
+
+    engine: object = field(repr=False)
+    prefix_ids: tuple
+    labels: tuple
+    suffix_ids: tuple
+    _cache: object = field(repr=False)
+
+    def fork(self, engine):
+        if engine is not self.engine:
+            raise ValueError("Relation prefix belongs to a different engine")
+        return copy.deepcopy(self._cache)
+
+
 @torch.inference_mode()
-def score_relation(engine, labels, prefix, suffixes):
+def score_relation(engine, labels, prefix, suffixes, *, request=None):
     if not labels or len(labels) != len(suffixes):
         raise ValueError("Expected one scorer suffix per candidate")
     prefix_ids = engine.encode(prefix)
@@ -40,10 +75,14 @@ def score_relation(engine, labels, prefix, suffixes):
         if engine.body.config._attn_implementation != "sdpa":
             raise ValueError("Relation scorer requires SDPA attention")
         prefix_cache = engine.body(torch.tensor([prefix_ids]), use_cache=True).past_key_values
+        state = RelationPrefix(engine, tuple(prefix_ids), tuple(labels), tuple(map(tuple, rows)), prefix_cache)
+        with reader_operation("relation_prefix", request if request is not None else dict(prefix=prefix, suffixes=suffixes),
+                              engine, dict(prefix=prefix, suffixes=tuple(suffixes), batches=batches)) as port:
+            port.send("after", state, details=dict(producer="sdpa_prefill", consumer="candidate_batches"))
         for indices in batches:
             width = max(lengths[i] for i in indices)
             padded = [rows[i] + [engine.tok.eos_token_id] * (width - lengths[i]) for i in indices]
-            cache = copy.deepcopy(prefix_cache)
+            cache = state.fork(engine)
             if len(indices) > 1:
                 cache.reorder_cache(torch.zeros(len(indices), dtype=torch.long))
             hidden = engine.body(torch.tensor(padded), past_key_values=cache, use_cache=True).last_hidden_state

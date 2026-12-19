@@ -1,0 +1,8 @@
+target qwen.compose
+input text prompt
+let left, right = split(31, 1280)
+let shifted = cycle(right, [0, 1, 2])
+let gate = combine(left, shifted)
+let compiled = materialize(gate)
+let result = forward(prompt, compiled)
+emit result
