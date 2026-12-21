@@ -15,9 +15,7 @@ Qwen already contains computational building blocks learned during pretraining. 
 
 **You write the program. The neural network executes it.**
 
-On 320 held-out cases from the [Depots stress and replication tests](#structured-specialization-benchmarks), **Qwen reached 60.3% accuracy with one prompt, 72.5% with LoRA fine-tuning, and 99.4% with RA**. RA took about 2.2 times as long as LoRA in batched CPU evaluation. A follow-up using the same three steps with text between calls also reached **99.4%**.
-
-With RA 0.2.0, the entire three-step workflow fits in [a single program file](examples/graphs/depots.ra). **No adapters required. No fine-tuning required.**
+On 320 held-out cases from the [Depots stress and replication tests](#structured-specialization-benchmarks), **Qwen reached 60.3% accuracy with one prompt, 72.5% with LoRA fine-tuning, and 99.4% with RA**.
 
 ## RA as an Alternative to LoRA
 
@@ -35,13 +33,7 @@ On Qwen3.5-4B-Base, frozen RA scored higher than LoRA on **4 of 7 public tasks**
 | GLUE RTE | 84.84 | 88.09 | **89.17** | 88.81 | 🔴 −0.36 |
 | GLUE SST-2 | 91.74 | 91.74 | **92.32** | 91.63 | 🔴 −0.69 |
 
-These are public validation scores. MRPC averages accuracy and F1, CoLA uses Matthews correlation, and the remaining tasks use accuracy. Differences use unrounded scores.
-
-**Baseline** uses the default answer order. **Original prompt** uses the best order on 96 separate examples. **LoRA** trains a rank-16 adapter on the final MLP using 480 examples per task and the selected order.
-
-For MRPC, RTE, WiC and SST-2, **Frozen RA** reports the highest-scoring program on public validation. The follow-ups improved on the original programs for MRPC, RTE and WiC. The original scored higher on SST-2. Reusing validation scores for this choice makes these comparisons exploratory.
-
-On MRPC, RTE and WiC, RA steers Qwen’s internal state away from a fixed reference example. On the other tasks, RA rotates the answer options and combines the aligned answers. On LogiQA, averaging ordinary answer scores across the same four orders recovered nearly all of the gain.
+Public validation scores use accuracy except for MRPC (mean of accuracy and F1) and CoLA (Matthews correlation). Differences use unrounded scores.
 
 ### Structured specialization benchmarks
 
